@@ -1,0 +1,858 @@
+<title>Second Brain Console</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: phone app. Top bar, one scrolling screen, bottom tab bar. Device frame on wide screens, full-bleed on phones. */
+:root {
+  --bg: #E9ECF3; --app: #F6F7FB; --surface: #FFFFFF; --ink: #161A2C; --muted: #5B6279; --line: #DFE3EC;
+  --accent: #3346C9; --accent-soft: #E7EAFB; --you: #A85A06; --you-soft: #FCEFD9; --ok: #1D7A4C; --ok-soft: #E0F2E8;
+  --bad: #B42318; --bad-soft: #FDE8E6; --off: #80869A; --off-soft: #ECEEF3; --on-accent: #FFFFFF;
+  --font-ui: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Arial Hebrew", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #080A14; --app: #0F1222; --surface: #181C30; --ink: #E6E8F2; --muted: #9AA0B8; --line: #2A2F47;
+    --accent: #8E9CFF; --accent-soft: #242B56; --you: #F2A950; --you-soft: #3A2912; --ok: #62CC95; --ok-soft: #142E24;
+    --bad: #FF8A7A; --bad-soft: #3A1B18; --off: #7A8098; --off-soft: #1F2338; --on-accent: #0F1222; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #080A14; --app: #0F1222; --surface: #181C30; --ink: #E6E8F2; --muted: #9AA0B8; --line: #2A2F47;
+  --accent: #8E9CFF; --accent-soft: #242B56; --you: #F2A950; --you-soft: #3A2912; --ok: #62CC95; --ok-soft: #142E24;
+  --bad: #FF8A7A; --bad-soft: #3A1B18; --off: #7A8098; --off-soft: #1F2338; --on-accent: #0F1222; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 15px; line-height: 1.45; display: flex; justify-content: center; align-items: center; }
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; }
+a { color: var(--accent); }
+
+.app { width: 100%; max-width: 440px; height: 100%; max-height: 920px; background: var(--app); display: flex; flex-direction: column; overflow: hidden; }
+@media (min-width: 560px) and (min-height: 720px) { body { padding-block: 24px; } .app { border-radius: 34px; border: 1px solid var(--line); box-shadow: 0 30px 60px -30px rgba(20, 26, 60, .35); } }
+
+.top { padding: 14px 18px 10px; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); }
+.top h1 { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+.top .sub { font-size: 12.5px; color: var(--muted); }
+.top .act { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--accent); padding: 6px 10px; border-radius: 9px; background: var(--accent-soft); }
+
+.screen { flex: 1; overflow-y: auto; padding-block: 14px 28px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 12px; }
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); background: var(--surface); padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px)); padding-left: max(6px, env(safe-area-inset-left, 0px)); padding-right: max(6px, env(safe-area-inset-right, 0px)); }
+.tab { display: grid; justify-items: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--muted); padding: 6px 0; border-radius: 10px; position: relative; }
+.tab svg { width: 22px; height: 22px; }
+.tab[aria-current="page"] { color: var(--accent); }
+.badge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; background: var(--you); color: var(--on-accent); font-size: 10.5px; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+
+.eyebrow { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
+.muted { color: var(--muted); font-size: 13px; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.stack { display: grid; gap: 8px; }
+.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.p-ok { background: var(--ok-soft); color: var(--ok); } .p-you { background: var(--you-soft); color: var(--you); }
+.p-acc { background: var(--accent-soft); color: var(--accent); } .p-off { background: var(--off-soft); color: var(--off); }
+.p-bad { background: var(--bad-soft); color: var(--bad); }
+
+.btn { border-radius: 11px; padding: 9px 14px; font-weight: 700; font-size: 14px; background: var(--accent); color: var(--on-accent); }
+.btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); font-weight: 600; }
+.btn.you { background: var(--you); }
+.btn.sm { padding: 5px 10px; font-size: 13px; border-radius: 9px; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.hero { background: var(--accent); color: var(--on-accent); border: 0; }
+.hero .muted, .hero .eyebrow { color: inherit; opacity: .8; }
+.hero .btn { background: var(--on-accent); color: var(--accent); }
+.brief { white-space: pre-wrap; font-size: 14.5px; }
+
+.ev { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.ev:last-child { border-bottom: 0; }
+.ev time { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 2px; }
+.ev b { display: block; font-size: 14.5px; }
+.dayhead { font-weight: 700; font-size: 13px; color: var(--muted); padding-top: 6px; }
+
+.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.chip { white-space: nowrap; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 11px; font-size: 13px; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+.mail { display: grid; gap: 4px; border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 11px 12px; min-width: 0; }
+.mail .from { font-weight: 700; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mail .subj { font-size: 14px; }
+.mail .snip { font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mail .date { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.panel { border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 4px; display: grid; gap: 8px; }
+
+textarea, select, input[type="text"], input[type="tel"], input[type="email"], input[type="date"], input[type="datetime-local"] { width: 100%; font: inherit; color: var(--ink); background: var(--app); border: 1px solid var(--line); border-radius: 11px; padding: 9px 11px; resize: vertical; min-width: 0; }
+.mic { width: 84px; height: 84px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; margin: 4px auto 0; box-shadow: 0 0 0 9px var(--accent-soft); }
+.mic svg { width: 34px; height: 34px; }
+.mic.on { background: var(--you); box-shadow: 0 0 0 9px var(--you-soft); }
+
+.prop { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; background: var(--surface); }
+.prop small { color: var(--muted); display: block; font-size: 12.5px; }
+
+.chat { display: flex; flex-direction: column; gap: 8px; }
+.bubble { max-width: 88%; padding: 9px 12px; border-radius: 16px; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble.me { align-self: flex-end; background: var(--accent); color: var(--on-accent); border-bottom-right-radius: 5px; }
+.bubble.ai { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 5px; }
+.bubble.note { align-self: center; background: transparent; color: var(--muted); font-size: 12.5px; }
+.composer { display: flex; gap: 8px; padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); border-top: 1px solid var(--line); }
+.composer textarea { resize: none; }
+
+.li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.li:last-child { border-bottom: 0; }
+.li.done span { text-decoration: line-through; color: var(--muted); }
+.li input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+.x { color: var(--muted); font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 6px; }
+.x:hover { color: var(--bad); }
+.addrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.addrow.three { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; }
+.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: 12px; }
+.soon { color: var(--you); font-weight: 700; }
+.late { color: var(--bad); font-weight: 700; }
+.notice { font-size: 13px; padding: 9px 11px; border-radius: 10px; background: var(--off-soft); color: var(--muted); }
+.notice.warn { background: var(--you-soft); color: var(--you); }
+.notice.bad { background: var(--bad-soft); color: var(--bad); }
+.toolrow { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; padding: 7px 0; border-bottom: 1px solid var(--line); align-items: center; }
+.toolrow:last-child { border-bottom: 0; }
+.skeleton { height: 14px; border-radius: 6px; background: var(--off-soft); }
+</style>
+
+<div class="app">
+  <div class="top" id="top"></div>
+  <div class="screen" id="screen"></div>
+  <div id="composer"></div>
+  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = u => (typeof u === 'string' && u.startsWith('https://')) ? u : null;
+const pad = n => String(n).padStart(2, '0');
+const isoLocal = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const startOfDay = (d = new Date()) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const daysUntil = s => { if (!s) return null; const t = new Date(s + 'T00:00:00'); if (isNaN(t)) return null; return Math.round((t - startOfDay()) / 86400000); };
+const fmtDay = d => d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+const fmtTime = d => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const todayLine = () => new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return 'local time'; } })();
+const emailOf = s => { const m = String(s || '').match(/[^\s<>"]+@[^\s<>"]+/); return m ? m[0] : null; };
+const nameOf = s => { const t = String(s || '').replace(/<[^>]*>/, '').replace(/"/g, '').trim(); return t || String(s || ''); };
+
+const ICON = {
+  today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 13.5 6 5h12l2.5 8.5V19a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1Z"/><path d="M3.5 13.5H9l1 2h4l1-2h5.5"/></svg>',
+  capture: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
+  ask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5Z"/></svg>',
+  brain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5.2A3 3 0 0 0 6 17a3 3 0 0 0 3 3 2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5.2A3 3 0 0 1 18 17a3 3 0 0 1-3 3 2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg>'
+};
+
+/* ---------- state ---------- */
+const GMAIL = 'Gmail', CAL = 'Google Calendar';
+const INBOX_VIEWS = [
+  ['unread', 'Unread', 'in:inbox is:unread newer_than:7d'],
+  ['bills', 'Bills & official', 'newer_than:45d (ארנונה OR חשבון OR חשבונית OR קבלה OR "דרישת תשלום" OR "דיוור דיגיטלי" OR gov.il OR invoice OR bill OR receipt OR payment)'],
+  ['important', 'Important', 'in:inbox is:important newer_than:14d'],
+  ['all', 'Recent', 'in:inbox newer_than:3d']
+];
+const S = {
+  tab: 'today',
+  cap: { mcp: null, db: null, sample: null, dict: null, user: null, perms: null },
+  uid: null,
+  brain: { tasks: [], docs: [], facts: [], groceries: [], people: [] },
+  qa: { text: '', state: 'idle', events: null, err: null },
+  msg: { to: '', other: '', ask: '', text: '', subject: '', state: 'idle', confirm: false, sent: false, err: null },
+  brainState: 'loading',
+  cal: { state: 'loading', events: [], err: null, at: null },
+  mail: { view: 'unread', state: 'loading', threads: [], err: null, at: null, count: null },
+  open: {},          // threadId -> { state, draft, to, subject, replyTo, props, err }
+  brief: { state: 'idle', text: '' },
+  capture: { text: '', state: 'idle', props: null, err: null, listening: false, partial: '' },
+  chat: [], chatState: 'idle',
+  tools: { gmail: 'unknown', cal: 'unknown' }
+};
+const unsub = { cal: null, mail: null };
+const brainRefs = {};
+
+/* ---------- error copy ---------- */
+function mcpCopy(server, e) {
+  const c = e && e.code;
+  if (c === 'server_not_connected') return `${server} isn't connected. Add it in claude.ai Settings → Connectors.`;
+  if (c === 'needs_reauth') return `${server} needs to be reconnected in claude.ai Settings → Connectors.`;
+  if (c === 'approval_required' || c === 'not_in_manifest' || c === 'consent_required') return `Allow this app to use ${server} to see it here.`;
+  if (c === 'selection_required') return `You have more than one ${server} connector. Pick one in the prompt claude.ai shows.`;
+  if (c === 'blocked_by_policy') return `Your organization blocks ${server} here.`;
+  if (c === 'server_unavailable') return `${server} didn't answer. Try Refresh in a moment.`;
+  if (c === 'not_granted' || c === 'capability_disabled' || c === 'capability_removed') return `Connectors aren't available in this view. Open the app on claude.ai.`;
+  if (c === 'tool_error') return `${server} reported a problem: ${e.message || 'unknown error'}`;
+  return `${server} couldn't load right now.`;
+}
+const needsAllow = e => e && ['approval_required', 'not_in_manifest', 'consent_required'].includes(e.code);
+function sampleCopy(e) {
+  const c = e && e.code;
+  if (c === 'not_granted' || c === 'sampling_disabled' || c === 'capability_disabled' || c === 'not_declared') return 'Claude isn’t allowed for this app. Allow it in the app’s Permissions menu.';
+  if (c === 'rate_limited') return e.reason === 'usage_limit' ? 'You’ve reached your Claude usage limit. Try again later.' : 'Too many requests at once. Try again in a moment.';
+  if (c === 'session_expired') return 'Sign in to claude.ai again.';
+  if (c === 'refused') return 'Claude declined that one. Try rephrasing.';
+  if (c === 'invalid_json' || c === 'empty_completion') return 'Claude’s answer couldn’t be read. Try again.';
+  if (c === 'cancelled') return 'Stopped.';
+  return 'Claude couldn’t answer just now. Try again.';
+}
+
+/* ---------- connectors ---------- */
+function calInput() {
+  const s = startOfDay();
+  return { startTime: isoLocal(s), endTime: isoLocal(addDays(s, 3)), orderBy: 'startTime', pageSize: 40 };
+}
+function mailInput() {
+  const v = INBOX_VIEWS.find(x => x[0] === S.mail.view);
+  return { query: v[2], pageSize: 15, view: 'THREAD_VIEW_MINIMAL' };
+}
+function onCal(ev) {
+  if (ev.type === 'data') {
+    const p = ev.result.payload || {};
+    S.cal = { state: 'ok', events: Array.isArray(p.events) ? p.events : [], err: null, at: ev.result.cache ? ev.result.cache.storedAt : Date.now() };
+    S.tools.cal = 'ok';
+  } else {
+    const e = ev.error;
+    if (['server_unavailable', 'rate_limited', 'upstream_error'].includes(e.code) && S.cal.state === 'ok') { S.cal.err = e; }
+    else { S.cal = { state: 'error', events: [], err: e, at: null }; S.tools.cal = needsAllow(e) ? 'allow' : 'error'; }
+  }
+  paintSection('cal');
+}
+function onMail(ev) {
+  if (ev.type === 'data') {
+    const p = ev.result.payload || {};
+    const threads = Array.isArray(p.threads) ? p.threads : [];
+    S.mail = { ...S.mail, state: 'ok', threads, err: null, at: ev.result.cache ? ev.result.cache.storedAt : Date.now() };
+    if (S.mail.view === 'unread') S.mail.count = threads.length;
+    S.tools.gmail = 'ok';
+  } else {
+    const e = ev.error;
+    if (['server_unavailable', 'rate_limited', 'upstream_error'].includes(e.code) && S.mail.state === 'ok') { S.mail.err = e; }
+    else { S.mail = { ...S.mail, state: 'error', threads: [], err: e }; S.tools.gmail = needsAllow(e) ? 'allow' : 'error'; }
+  }
+  paintSection('mail'); paintTabs();
+}
+function watchCal() {
+  if (!S.cap.mcp) return;
+  if (unsub.cal) unsub.cal();
+  unsub.cal = S.cap.mcp.watchTool(CAL, 'list_events', calInput(), onCal, { refetchInterval: 5 * 60 * 1000, cache: { staleTime: 60000, gcTime: 3600000 } });
+}
+function watchMail() {
+  if (!S.cap.mcp) return;
+  if (unsub.mail) unsub.mail();
+  S.mail.state = 'loading'; paintSection('mail');
+  unsub.mail = S.cap.mcp.watchTool(GMAIL, 'search_threads', mailInput(), onMail, { refetchInterval: 3 * 60 * 1000, cache: { staleTime: 60000, gcTime: 3600000 } });
+}
+async function allow(which) {
+  const mcp = S.cap.mcp; if (!mcp) return;
+  try {
+    if (which === 'cal') { const r = await mcp.callTool(CAL, 'list_events', calInput(), { cache: { staleTime: 60000, gcTime: 3600000, refresh: true } }); onCal({ type: 'data', result: r }); watchCal(); }
+    else { const r = await mcp.callTool(GMAIL, 'search_threads', mailInput(), { cache: { staleTime: 60000, gcTime: 3600000, refresh: true } }); onMail({ type: 'data', result: r }); watchMail(); }
+  } catch (e) { which === 'cal' ? onCal({ type: 'error', error: e }) : onMail({ type: 'error', error: e }); }
+}
+async function refreshAll() {
+  if (!S.cap.mcp) return;
+  try { await S.cap.mcp.invalidate(CAL); } catch {}
+  try { await S.cap.mcp.invalidate(GMAIL); } catch {}
+  watchCal(); watchMail();
+}
+
+/* ---------- brain (private db) ---------- */
+const COLS = ['tasks', 'docs', 'facts', 'groceries', 'people'];
+function brainCol(name) { return S.cap.db.doc(`data/users/${S.uid}/brain`).collection(name); }
+function subscribeBrain() {
+  let pending = COLS.length;
+  const timer = setTimeout(() => { if (S.brainState === 'loading') { S.brainState = 'slow'; paintBrainAll(); } }, 10000);
+  COLS.forEach(name => {
+    brainRefs[name] = brainCol(name);
+    brainRefs[name].onSnapshot(snap => {
+      S.brain[name] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (!snap.metadata.fromCache) { if (--pending <= 0) { clearTimeout(timer); } S.brainState = 'ok'; }
+      else if (S.brainState === 'loading') S.brainState = 'ok';
+      paintBrainAll();
+    }, err => { clearTimeout(timer); S.brainState = 'error:' + err.code; paintBrainAll(); });
+  });
+}
+async function addBrain(col, data) {
+  if (!brainRefs[col]) return false;
+  try { await brainRefs[col].add({ ...data, createdAt: new Date().toISOString() }); return true; }
+  catch (e) { toast(e.code === 'quota_exceeded' ? 'Your brain is full. Delete a few old items.' : 'Couldn’t save that. Try again.'); return false; }
+}
+async function updBrain(col, id, data) { try { await brainRefs[col].doc(id).update(data); } catch { toast('Couldn’t update that.'); } }
+async function delBrain(col, id) { try { await brainRefs[col].doc(id).delete(); } catch { toast('Couldn’t delete that.'); } }
+function brainText() {
+  const b = S.brain;
+  const lines = [];
+  lines.push('TASKS: ' + (b.tasks.filter(t => !t.done).map(t => `${t.title}${t.due ? ' (due ' + t.due + ')' : ''}`).join('; ') || 'none'));
+  lines.push('DOCUMENTS & EXPIRIES: ' + (b.docs.map(d => `${d.name}${d.expires ? ' expires ' + d.expires : ''}${d.where ? ' [kept: ' + d.where + ']' : ''}`).join('; ') || 'none'));
+  lines.push('FACTS & PREFERENCES: ' + (b.facts.map(f => f.text).join('; ') || 'none'));
+  lines.push('GROCERY LIST: ' + (b.groceries.filter(g => !g.done).map(g => g.item).join(', ') || 'empty'));
+  lines.push('PEOPLE I MESSAGE: ' + (b.people.map(p => p.name).join(', ') || 'none saved'));
+  return lines.join('\n');
+}
+
+/* ---------- compact data for Claude ---------- */
+function eventsCompact(events) {
+  return (events || []).slice(0, 40).map(e => {
+    const s = e.start || {}; const when = s.dateTime ? s.dateTime : (s.date ? s.date + ' (all day)' : '');
+    return `${when} | ${e.summary || '(no title)'}${e.location ? ' @ ' + e.location : ''}`;
+  }).join('\n') || 'No events.';
+}
+function threadsCompact(threads) {
+  return (threads || []).slice(0, 20).map(t => {
+    const m = (t.messages || [])[t.messages ? t.messages.length - 1 : 0] || {};
+    return `[${t.id}] ${m.date || ''} | from ${m.sender || '?'} | ${m.subject || '(no subject)'} | ${(m.snippet || '').slice(0, 160)}`;
+  }).join('\n') || 'No threads.';
+}
+
+/* ---------- tabs & shell ---------- */
+const TABS = [['today', 'Today'], ['inbox', 'Inbox'], ['capture', 'Capture'], ['ask', 'Ask'], ['brain', 'Brain']];
+function needsYouCount() {
+  const tasks = S.brain.tasks.filter(t => !t.done && t.due && daysUntil(t.due) !== null && daysUntil(t.due) <= 2).length;
+  const docs = S.brain.docs.filter(d => d.expires && daysUntil(d.expires) !== null && daysUntil(d.expires) <= 30).length;
+  return tasks + docs;
+}
+function paintTabs() {
+  const counts = { inbox: S.mail.count || 0, today: needsYouCount() };
+  $('tabs').innerHTML = TABS.map(([id, label]) => `<button class="tab" data-tab="${id}" aria-current="${S.tab === id ? 'page' : 'false'}">${ICON[id]}${label}${counts[id] ? `<span class="badge">${counts[id] > 99 ? '99+' : counts[id]}</span>` : ''}</button>`).join('');
+}
+function paintTop() {
+  const t = {
+    today: ['Today', todayLine()], inbox: ['Inbox', 'Gmail, sorted and drafted'], capture: ['Capture', 'Say it once, it gets filed'],
+    ask: ['Ask your brain', 'Answers from your mail, calendar and notes'], brain: ['Your brain', 'Private to you · stored with this app']
+  }[S.tab];
+  const act = S.tab === 'today' || S.tab === 'inbox' ? '<button class="act" data-act="refresh">Refresh</button>' : (S.tab === 'ask' && S.chat.length ? '<button class="act" data-act="clearchat">New chat</button>' : '');
+  $('top').innerHTML = `<div><h1>${t[0]}</h1><div class="sub">${esc(t[1])}</div></div>${act}`;
+}
+function go(tab) {
+  S.tab = tab; paintTop(); paintTabs();
+  const screens = { today: skToday, inbox: skInbox, capture: skCapture, ask: skAsk, brain: skBrain };
+  $('screen').innerHTML = screens[tab]();
+  $('composer').innerHTML = tab === 'ask' ? `<form class="composer" id="askForm"><textarea id="askInput" rows="1" placeholder="Ask about your life…" aria-label="Ask"></textarea><button class="btn" type="submit" id="askBtn">Ask</button></form>` : '';
+  paintAll();
+  $('screen').scrollTop = tab === 'ask' ? $('screen').scrollHeight : 0;
+}
+function paintAll() { ['qa', 'msg', 'cal', 'mail', 'brief', 'due', 'setup', 'capture', 'chat'].forEach(paintSection); paintBrainAll(); }
+let toastTimer;
+function toast(msg) {
+  let el = $('toast');
+  if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'notice warn'; el.style.cssText = 'position:sticky;bottom:0;z-index:2'; $('screen').append(el); }
+  el.textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => el.remove(), 4000);
+}
+
+/* ---------- TODAY ---------- */
+function skToday() {
+  return `
+    <div id="setup"></div>
+    <div class="card">
+      <div class="eyebrow">Quick add to calendar</div>
+      <form id="qaForm" class="stack">
+        <textarea id="qaText" rows="2" dir="auto" placeholder="Dinner with Dana Thursday 20:00 at Port Said" aria-label="What to add">${esc(S.qa.text)}</textarea>
+        <button class="btn" id="qaBtn" type="submit">Add to calendar</button>
+      </form>
+      <div id="qa" class="stack"></div>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Send a message</div>
+      <form id="msgForm" class="stack">
+        <select id="msgTo" aria-label="Send to"></select>
+        <input type="text" id="msgOther" placeholder="Phone (050…) or email" aria-label="Phone or email" value="${esc(S.msg.other)}" hidden>
+        <textarea id="msgAsk" rows="2" dir="auto" placeholder="What should it say? e.g. tell her I'm 15 minutes late" aria-label="What to say">${esc(S.msg.ask)}</textarea>
+        <button class="btn" id="msgBtn" type="submit">Write it</button>
+      </form>
+      <div id="msg" class="stack"></div>
+    </div>
+    <div class="card hero">
+      <div class="row"><div class="eyebrow">Your brief</div><button class="btn sm" data-act="brief" id="briefBtn">Brief me</button></div>
+      <div id="brief" class="brief"></div>
+    </div>
+    <div class="card"><div class="row"><div class="eyebrow">Needs you soon</div></div><div id="due" class="stack"></div></div>
+    <div class="card"><div class="row"><div class="eyebrow">Calendar · next 3 days</div><span class="muted" id="calAt"></span></div><div id="cal"></div></div>`;
+}
+function paintSetup(el) {
+  const rows = [];
+  if (!S.cap.mcp) rows.push(['Gmail & Calendar', 'Open this app on claude.ai to connect them', 'p-off', null]);
+  else {
+    rows.push(['Gmail', S.tools.gmail === 'ok' ? 'Connected' : S.tools.gmail === 'allow' ? 'Needs your OK' : S.tools.gmail === 'error' ? 'Problem' : 'Checking', S.tools.gmail === 'ok' ? 'p-ok' : S.tools.gmail === 'allow' ? 'p-you' : 'p-off', S.tools.gmail === 'allow' ? 'mail' : null]);
+    rows.push(['Google Calendar', S.tools.cal === 'ok' ? 'Connected' : S.tools.cal === 'allow' ? 'Needs your OK' : S.tools.cal === 'error' ? 'Problem' : 'Checking', S.tools.cal === 'ok' ? 'p-ok' : S.tools.cal === 'allow' ? 'p-you' : 'p-off', S.tools.cal === 'allow' ? 'cal' : null]);
+  }
+  rows.push(['Private brain storage', S.cap.db && S.uid ? 'On' : 'Sign in to claude.ai', S.cap.db && S.uid ? 'p-ok' : 'p-off', null]);
+  rows.push(['Claude (brief, sorting, Ask)', S.cap.sample ? 'On first use' : 'Unavailable here', S.cap.sample ? 'p-acc' : 'p-off', null]);
+  const allGood = S.tools.gmail === 'ok' && S.tools.cal === 'ok' && S.cap.db && S.uid;
+  if (allGood) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="card"><div class="eyebrow">Setup</div>${rows.map(r => `<div class="toolrow"><span>${r[0]}</span>${r[3] ? `<button class="btn sm you" data-allow="${r[3]}">Allow</button>` : `<span class="pill ${r[2]}">${r[1]}</span>`}</div>`).join('')}<p class="muted">claude.ai asks once per connector. Nothing is sent, booked or paid without you pressing a button.</p></div>`;
+}
+function paintBrief(el) {
+  const b = S.brief;
+  const btn = $('briefBtn'); if (btn) { btn.disabled = b.state === 'loading' || !S.cap.sample; btn.textContent = b.text ? 'Refresh brief' : 'Brief me'; }
+  if (!S.cap.sample) { el.innerHTML = '<p class="muted">Claude isn’t available in this view. Open the app on claude.ai.</p>'; return; }
+  if (b.state === 'loading' && !b.text) { el.innerHTML = '<p class="muted">Reading your calendar, inbox and brain…</p>'; return; }
+  if (b.state === 'error') { el.innerHTML = `<p class="muted">${esc(b.err)}</p>`; return; }
+  if (!b.text) { el.innerHTML = '<p class="muted">Tap Brief me for a short plan for today: what’s on, what’s urgent in email, what’s due.</p>'; return; }
+  el.textContent = b.text;
+}
+async function runBrief(refresh) {
+  if (!S.cap.sample) return;
+  S.brief.state = 'loading'; paintSection('brief');
+  const prompt = `You are my second brain. Today is ${todayLine()} (${tz}). Write my brief for today in plain text, max 9 short lines, no markdown symbols. Order: 1) today's schedule in one or two lines, 2) up to 3 emails that need action and what the action is, 3) tasks or documents due soon, 4) one suggestion. Use the language most of the data is in (Hebrew or English). If a section is empty, skip it.\n\nCALENDAR (next 3 days):\n${eventsCompact(S.cal.events)}\n\nINBOX (unread, last 7 days):\n${S.mail.view === 'unread' ? threadsCompact(S.mail.threads) : 'not loaded'}\n\nMY BRAIN:\n${brainText()}`;
+  try {
+    const r = await S.cap.sample(prompt, { cache: { gcTime: 3600000, refresh: !!refresh }, onText: ({ text }) => { S.brief.text = text; const el = $('brief'); if (el) el.textContent = text; } });
+    S.brief = { state: 'ok', text: r.text };
+  } catch (e) { S.brief = { state: S.brief.text ? 'ok' : 'error', text: e.text || S.brief.text, err: sampleCopy(e) }; if (S.brief.text) toast(sampleCopy(e)); }
+  paintSection('brief');
+}
+function paintDue(el) {
+  if (!S.cap.db || !S.uid) { el.innerHTML = '<p class="muted">Sign in to claude.ai to keep tasks and documents.</p>'; return; }
+  const items = [];
+  S.brain.tasks.filter(t => !t.done && t.due).forEach(t => items.push({ kind: 'Task', title: t.title, d: daysUntil(t.due), date: t.due }));
+  S.brain.docs.filter(d => d.expires).forEach(d => items.push({ kind: 'Expires', title: d.name, d: daysUntil(d.expires), date: d.expires }));
+  const soon = items.filter(i => i.d !== null && i.d <= 60).sort((a, b) => a.d - b.d).slice(0, 8);
+  if (!soon.length) { el.innerHTML = `<p class="muted">Nothing due in the next 60 days. Add documents with expiry dates in Brain (passport, licenses, insurance) and they’ll show up here.</p>`; return; }
+  el.innerHTML = soon.map(i => `<div class="row"><span><span class="pill ${i.kind === 'Task' ? 'p-acc' : 'p-you'}">${i.kind}</span> <span dir="auto">${esc(i.title)}</span></span><span class="num ${i.d < 0 ? 'late' : i.d <= 14 ? 'soon' : ''}">${i.d < 0 ? Math.abs(i.d) + 'd late' : i.d === 0 ? 'today' : i.d + 'd'}</span></div>`).join('');
+}
+function paintCal(el) {
+  const at = $('calAt'); if (at) at.textContent = S.cal.at ? 'updated ' + fmtTime(new Date(S.cal.at)) : '';
+  if (S.cal.state === 'loading') { el.innerHTML = '<div class="stack"><div class="skeleton"></div><div class="skeleton" style="width:70%"></div></div>'; return; }
+  if (S.cal.state === 'error') { el.innerHTML = `<div class="notice ${needsAllow(S.cal.err) ? 'warn' : 'bad'}">${esc(mcpCopy(CAL, S.cal.err))}</div>${needsAllow(S.cal.err) ? '<button class="btn sm you" data-allow="cal">Allow Google Calendar</button>' : ''}`; return; }
+  const evs = S.cal.events;
+  if (!evs.length) { el.innerHTML = '<p class="muted">Nothing on your calendar for the next 3 days.</p>'; return; }
+  let html = '', lastDay = '';
+  evs.forEach(e => {
+    const s = e.start || {}; const d = s.dateTime ? new Date(s.dateTime) : (s.date ? new Date(s.date + 'T00:00:00') : null);
+    const day = d ? fmtDay(d) : '';
+    if (day !== lastDay) { html += `<div class="dayhead">${esc(day)}</div>`; lastDay = day; }
+    const link = safeUrl(e.htmlLink);
+    html += `<div class="ev"><time>${s.dateTime ? esc(fmtTime(d)) : 'All day'}</time><div><b dir="auto">${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(e.summary || '(no title)')}</a>` : esc(e.summary || '(no title)')}</b>${e.location ? `<span class="muted" dir="auto">${esc(e.location)}</span>` : ''}</div></div>`;
+  });
+  if (S.cal.err) html += `<p class="muted">${esc(mcpCopy(CAL, S.cal.err))} Showing the last update.</p>`;
+  el.innerHTML = html;
+}
+
+/* ---------- QUICK ADD ---------- */
+function paintQa(el) {
+  const b = $('qaBtn'); if (b) { b.disabled = S.qa.state === 'loading' || !S.cap.sample || !S.cap.mcp; b.textContent = S.qa.state === 'loading' ? 'Reading…' : 'Add to calendar'; }
+  if (!S.cap.sample || !S.cap.mcp) { el.innerHTML = '<p class="muted">Open the app on claude.ai to add events.</p>'; return; }
+  if (S.qa.err) { el.innerHTML = `<div class="notice bad">${esc(S.qa.err)}</div>`; return; }
+  const evs = S.qa.events; if (!evs) { el.innerHTML = ''; return; }
+  if (!evs.length) { el.innerHTML = '<p class="muted">I couldn’t find an event with a date and time in that. Try “Meeting with Avi Sunday 10:00”.</p>'; return; }
+  el.innerHTML = evs.map((e, i) => `<div class="card" style="padding:10px;gap:6px">
+      <input type="text" data-qaf="${i}|title" value="${esc(e.title)}" dir="auto" aria-label="Title" ${e.added ? 'disabled' : ''}>
+      <div class="addrow"><input type="datetime-local" data-qaf="${i}|start" value="${esc(e.start || '')}" aria-label="Start" ${e.added ? 'disabled' : ''}><input type="datetime-local" data-qaf="${i}|end" value="${esc(e.end || '')}" aria-label="End" ${e.added ? 'disabled' : ''}></div>
+      ${e.location ? `<input type="text" data-qaf="${i}|location" value="${esc(e.location)}" dir="auto" aria-label="Location" ${e.added ? 'disabled' : ''}>` : ''}
+      <div class="row">${e.added ? `<span class="pill p-ok">Added to your calendar</span>${safeUrl(e.link) ? `<a href="${esc(safeUrl(e.link))}" target="_blank" rel="noopener" class="muted">Open ↗</a>` : ''}` : `<span class="muted">Check the time, then confirm.</span><button class="btn sm you" data-qaadd="${i}" ${e.adding || !e.start ? 'disabled' : ''}>${e.adding ? 'Adding…' : 'Confirm'}</button>`}</div>
+    </div>`).join('');
+}
+async function runQuickAdd() {
+  const t = ($('qaText') || {}).value || ''; S.qa.text = t;
+  if (!t.trim()) { toast('Write what to add first.'); return; }
+  S.qa = { text: t, state: 'loading', events: null, err: null }; paintSection('qa');
+  try {
+    const out = await S.cap.sample.json(`Today is ${todayLine()} (${new Date().toLocaleDateString('en-CA')}), time zone ${tz}. Turn my note into calendar events. Reply with only JSON: {"events":[{"title":"short title in my language","start":"YYYY-MM-DDTHH:MM","end":"YYYY-MM-DDTHH:MM or null","location":"string or null"}]}. Resolve relative days ("Thursday", "tomorrow", "מחר", "יום חמישי") to the next such date. If there is a date but no time, use 09:00. Never invent an event that isn't in the note.\n\nNOTE: ${t}`, { modelTier: 'quick', cache: false });
+    const evs = Array.isArray(out && out.events) ? out.events : [];
+    S.qa.events = evs.filter(e => e && e.title).slice(0, 6).map(e => {
+      const s = e.start ? new Date(e.start) : null;
+      const end = e.end ? new Date(e.end) : (s && !isNaN(s) ? new Date(s.getTime() + 3600000) : null);
+      return { title: String(e.title), start: s && !isNaN(s) ? isoLocal(s).slice(0, 16) : '', end: end && !isNaN(end) ? isoLocal(end).slice(0, 16) : '', location: e.location ? String(e.location) : '' };
+    });
+    S.qa.state = 'ok';
+  } catch (e) { S.qa.state = 'error'; S.qa.err = sampleCopy(e); }
+  paintSection('qa');
+}
+async function qaAdd(i) {
+  const e = S.qa.events && S.qa.events[i]; if (!e || e.added || e.adding) return;
+  if (!e.start) { toast('Pick a start time first.'); return; }
+  const start = new Date(e.start); const end = e.end ? new Date(e.end) : new Date(start.getTime() + 3600000);
+  if (isNaN(start) || isNaN(end) || end <= start) { toast('The end time must be after the start.'); return; }
+  e.adding = true; paintSection('qa');
+  try {
+    const r = await S.cap.mcp.callTool(CAL, 'create_event', { summary: e.title, startTime: isoLocal(start), endTime: isoLocal(end), ...(e.location ? { location: e.location } : {}) });
+    e.added = true; e.link = r.payload && r.payload.htmlLink;
+    try { await S.cap.mcp.invalidate(CAL); } catch {}
+  } catch (err) { toast(err.code === 'server_unavailable' || err.code === 'upstream_error' ? 'Calendar didn’t confirm. Check your calendar before trying again.' : mcpCopy(CAL, err)); }
+  e.adding = false; paintSection('qa');
+}
+
+/* ---------- MESSAGES ---------- */
+function waNumber(p) {
+  let d = String(p || '').replace(/[^\d+]/g, '');
+  if (d.startsWith('+')) d = d.slice(1); else if (d.startsWith('00')) d = d.slice(2); else if (d.startsWith('0')) d = '972' + d.slice(1);
+  return /^\d{8,15}$/.test(d) ? d : null;
+}
+function msgRecipient() {
+  const v = S.msg.to;
+  if (v && v !== '__other') { const p = S.brain.people.find(x => x.id === v); if (p) return { name: p.name, phone: waNumber(p.phone), email: emailOf(p.email) }; }
+  const o = S.msg.other.trim();
+  return { name: '', phone: o.includes('@') ? null : waNumber(o), email: o.includes('@') ? emailOf(o) : null };
+}
+function waHref() { const r = msgRecipient(); return r.phone ? `https://wa.me/${r.phone}?text=${encodeURIComponent(S.msg.text)}` : null; }
+function paintMsgTo() {
+  const sel = $('msgTo'); if (!sel) return;
+  const people = [...S.brain.people].sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  if (S.msg.to && S.msg.to !== '__other' && !people.some(p => p.id === S.msg.to)) S.msg.to = '';
+  if (!S.msg.to) S.msg.to = people.length ? people[0].id : '__other';
+  sel.innerHTML = people.map(p => `<option value="${esc(p.id)}">${esc(p.name)}${p.phone ? ' · ' + esc(p.phone) : p.email ? ' · ' + esc(p.email) : ''}</option>`).join('') + '<option value="__other">Someone else (type number or email)</option>';
+  sel.value = S.msg.to;
+  const o = $('msgOther'); if (o) o.hidden = S.msg.to !== '__other';
+}
+function paintMsg(el) {
+  paintMsgTo();
+  const b = $('msgBtn'); if (b) { b.disabled = S.msg.state === 'loading' || !S.cap.sample; b.textContent = S.msg.state === 'loading' ? 'Writing…' : S.msg.text ? 'Rewrite it' : 'Write it'; }
+  if (S.msg.err) { el.innerHTML = `<div class="notice bad">${esc(S.msg.err)}</div>`; return; }
+  if (!S.msg.text) { el.innerHTML = S.brain.people.length ? '' : '<p class="muted">Save the people you text most in Brain → People (name, phone, email) to pick them here.</p>'; return; }
+  const r = msgRecipient(); const wa = waHref();
+  let actions = '';
+  if (S.msg.sent) actions = `<span class="pill p-ok">Email sent from your Gmail</span>`;
+  else if (S.msg.confirm) actions = `<div class="notice warn">Send this email to ${esc(r.email)} now? It goes out from your Gmail immediately.</div><div class="btns"><button class="btn you" data-act="msgsend" ${S.msg.state === 'sending' ? 'disabled' : ''}>${S.msg.state === 'sending' ? 'Sending…' : 'Yes, send it'}</button><button class="btn ghost" data-act="msgcancel">Cancel</button></div>`;
+  else actions = `<div class="btns">${wa ? `<a class="btn" id="waLink" href="${esc(wa)}" target="_blank" rel="noopener">Send on WhatsApp</a>` : ''}${r.email && S.cap.mcp ? '<button class="btn ghost" data-act="msgemail">Send by email</button>' : ''}<button class="btn ghost" data-act="msgcopy">Copy</button></div>
+    ${wa ? '<p class="muted">WhatsApp opens with the message written. Tap send there.</p>' : ''}${!wa && !r.email ? '<p class="muted">Add a phone number or email for this person to send it from here.</p>' : ''}`;
+  el.innerHTML = `<label class="eyebrow" for="msgText">Message${r.name ? ' to ' + esc(r.name) : ''}</label><textarea id="msgText" rows="4" dir="auto" ${S.msg.sent ? 'disabled' : ''}>${esc(S.msg.text)}</textarea>${actions}`;
+}
+async function writeMsg() {
+  S.msg.ask = ($('msgAsk') || {}).value || ''; S.msg.other = ($('msgOther') || {}).value || '';
+  if (!S.msg.ask.trim()) { toast('Say what the message should say.'); return; }
+  const r = msgRecipient();
+  if (!r.phone && !r.email) { toast(S.msg.to === '__other' ? 'Type a phone number or email first.' : 'This person has no phone or email saved.'); return; }
+  S.msg = { ...S.msg, state: 'loading', err: null, sent: false, confirm: false }; paintSection('msg');
+  try {
+    const out = await S.cap.sample.json(`Write a message from me${r.name ? ' to ' + r.name : ''}. What I want to say: "${S.msg.ask}". Write it the way I would text: short, warm, natural, first person, in the language of my request (Hebrew if I wrote in Hebrew). No signature, no placeholders. Also give a short email subject in the same language. Reply with only JSON: {"text": "...", "subject": "..."}.\n\nWhat you know about me and my people:\n${brainText()}`, { modelTier: 'quick', cache: false });
+    S.msg.text = String(out && out.text || ''); S.msg.subject = String(out && out.subject || '');
+    S.msg.state = 'ok'; if (!S.msg.text) S.msg.err = 'Claude returned an empty message. Try again.';
+  } catch (e) { S.msg.state = 'error'; S.msg.err = sampleCopy(e); }
+  paintSection('msg');
+}
+async function sendMsgEmail() {
+  const r = msgRecipient(); if (!r.email || S.msg.state === 'sending') return;
+  const box = $('msgText'); if (box) S.msg.text = box.value;
+  S.msg.state = 'sending'; paintSection('msg');
+  try {
+    await S.cap.mcp.callTool(GMAIL, 'send_message', { to: [r.email], subject: S.msg.subject || 'Quick message', body: S.msg.text });
+    S.msg.sent = true; S.msg.confirm = false; S.msg.state = 'ok';
+  } catch (e) {
+    S.msg.state = 'ok'; S.msg.confirm = false;
+    toast(e.code === 'server_unavailable' || e.code === 'upstream_error' ? 'Gmail didn’t confirm. Check your Sent folder before sending again.' : mcpCopy(GMAIL, e));
+  }
+  paintSection('msg');
+}
+
+/* ---------- INBOX ---------- */
+function skInbox() {
+  return `<div class="chips" role="group" aria-label="Inbox views">${INBOX_VIEWS.map(v => `<button class="chip" data-view="${v[0]}" aria-pressed="${S.mail.view === v[0]}">${v[1]}</button>`).join('')}</div>
+    <p class="muted">Tap an email for a summary and a reply draft. Drafts are saved to Gmail. You send them from Gmail.</p>
+    <div id="mail" class="stack"></div>`;
+}
+function paintMail(el) {
+  if (S.mail.state === 'loading') { el.innerHTML = '<div class="card"><div class="skeleton"></div><div class="skeleton" style="width:60%"></div></div>'; return; }
+  if (S.mail.state === 'error') { el.innerHTML = `<div class="notice ${needsAllow(S.mail.err) ? 'warn' : 'bad'}">${esc(mcpCopy(GMAIL, S.mail.err))}</div>${needsAllow(S.mail.err) ? '<button class="btn sm you" data-allow="mail">Allow Gmail</button>' : ''}`; return; }
+  if (!S.mail.threads.length) { el.innerHTML = '<p class="muted" style="text-align:center;padding:20px">Nothing here. Inbox zero for this view.</p>'; return; }
+  el.innerHTML = S.mail.threads.map(t => {
+    const ms = t.messages || []; const m = ms[ms.length - 1] || {};
+    const d = m.date ? new Date(m.date) : null; const ds = d && !isNaN(d) ? (startOfDay(d).getTime() === startOfDay().getTime() ? fmtTime(d) : fmtDay(d)) : '';
+    const o = S.open[t.id];
+    const url = safeUrl(t.viewUrl) || safeUrl(m.viewUrl);
+    return `<div class="mail" id="t-${esc(t.id)}">
+      <button style="text-align:left;display:grid;gap:3px" data-thread="${esc(t.id)}" aria-expanded="${!!o}">
+        <div class="row" style="flex-wrap:nowrap"><span class="from" dir="auto">${esc(nameOf(m.sender))}</span><span class="date">${esc(ds)}</span></div>
+        <span class="subj" dir="auto">${esc(m.subject || '(no subject)')}</span>
+        ${m.snippet ? `<span class="snip" dir="auto">${esc(m.snippet)}</span>` : ''}
+      </button>
+      ${o ? threadPanel(t, o, url) : ''}
+    </div>`;
+  }).join('') + (S.mail.err ? `<p class="muted">${esc(mcpCopy(GMAIL, S.mail.err))} Showing the last update.</p>` : '');
+}
+function threadPanel(t, o, url) {
+  let body = '';
+  if (o.state === 'reading') body = '<p class="muted">Reading the email and writing a draft…</p>';
+  else if (o.state === 'error') body = `<div class="notice bad">${esc(o.err)}</div>`;
+  else if (o.state === 'ready' || o.state === 'saving' || o.state === 'saved') {
+    body = `${o.summary ? `<p dir="auto"><b>Summary:</b> ${esc(o.summary)}</p>` : ''}
+      <label class="eyebrow" for="d-${esc(t.id)}">Reply draft${o.to ? ' to ' + esc(o.to) : ''}</label>
+      <textarea id="d-${esc(t.id)}" rows="5" dir="auto" data-draftbox="${esc(t.id)}">${esc(o.draft || '')}</textarea>
+      <div class="btns">${o.state === 'saved' ? `<span class="pill p-ok">Saved to Gmail drafts</span>${safeUrl(o.draftUrl) ? `<a class="btn sm ghost" href="${esc(safeUrl(o.draftUrl))}" target="_blank" rel="noopener">Open draft</a>` : ''}` : `<button class="btn sm" data-savedraft="${esc(t.id)}" ${o.state === 'saving' || !o.to ? 'disabled' : ''}>${o.state === 'saving' ? 'Saving…' : 'Save as Gmail draft'}</button>`}
+      <button class="btn sm ghost" data-extract="${esc(t.id)}">File it to my brain</button></div>
+      ${o.props ? `<div id="props-${esc(t.id)}" class="stack">${propsHtml(o.props, 't:' + t.id)}</div>` : ''}`;
+  }
+  return `<div class="panel">${body}${url ? `<a class="muted" href="${esc(url)}" target="_blank" rel="noopener">Open in Gmail ↗</a>` : ''}</div>`;
+}
+async function openThread(id) {
+  if (S.open[id]) { delete S.open[id]; paintSection('mail'); return; }
+  S.open[id] = { state: 'reading' }; paintSection('mail');
+  try {
+    const r = await S.cap.mcp.callTool(GMAIL, 'get_thread', { threadId: id, messageFormat: 'PLAIN_TEXT' });
+    const p = r.payload || {}; const ms = Array.isArray(p.messages) ? p.messages : [];
+    const last = ms[ms.length - 1] || {};
+    const text = ms.slice(-4).map(m => `FROM: ${m.sender || ''}\nDATE: ${m.date || ''}\nSUBJECT: ${m.subject || ''}\n${String(m.plaintextBody || m.snippet || '').slice(0, 3500)}`).join('\n\n---\n\n');
+    S.open[id] = { state: 'reading', to: emailOf(last.sender), subject: last.subject || '', replyTo: last.id, text };
+    if (!S.cap.sample) { S.open[id] = { ...S.open[id], state: 'ready', summary: '', draft: '' }; paintSection('mail'); return; }
+    const out = await S.cap.sample.json(`Read this email thread. Reply with only JSON: {"summary": "one or two sentences, what they want and any deadline", "reply": "a short, polite reply I could send, in the same language as the email, first person, no signature, no placeholders in brackets unless truly unknown"}. If no reply is needed, make reply an empty string.\n\nWhat you know about me:\n${brainText()}\n\nTHREAD:\n${text}`, { modelTier: 'quick' });
+    S.open[id] = { ...S.open[id], state: 'ready', summary: String(out.summary || ''), draft: String(out.reply || '') };
+  } catch (e) {
+    S.open[id] = { state: 'error', err: e.code && e.code in { invalid_json: 1, refused: 1, rate_limited: 1, not_granted: 1, empty_completion: 1 } ? sampleCopy(e) : mcpCopy(GMAIL, e) };
+  }
+  paintSection('mail');
+}
+async function saveDraft(id) {
+  const o = S.open[id]; if (!o || !o.to) return;
+  const box = document.querySelector(`[data-draftbox="${CSS.escape(id)}"]`); if (box) o.draft = box.value;
+  if (!o.draft.trim()) { toast('Write something first.'); return; }
+  o.state = 'saving'; paintSection('mail');
+  try {
+    const subj = /^re:/i.test(o.subject) ? o.subject : 'Re: ' + o.subject;
+    const r = await S.cap.mcp.callTool(GMAIL, 'create_draft', { to: [o.to], subject: subj, body: o.draft, replyToMessageId: o.replyTo });
+    o.state = 'saved'; o.draftUrl = (r.payload && r.payload.viewUrl) || null;
+  } catch (e) { o.state = 'ready'; toast(e.code === 'server_unavailable' || e.code === 'upstream_error' ? 'Gmail didn’t confirm. Check your drafts before trying again.' : mcpCopy(GMAIL, e)); }
+  paintSection('mail');
+}
+async function extractThread(id) {
+  const o = S.open[id]; if (!o || !S.cap.sample) return;
+  o.props = 'loading'; paintSection('mail');
+  try { o.props = await proposeFrom(`This is an email thread I received:\n${o.text}`); }
+  catch (e) { o.props = null; toast(sampleCopy(e)); }
+  paintSection('mail');
+}
+
+/* ---------- proposals (capture + email) ---------- */
+async function proposeFrom(source) {
+  const out = await S.cap.sample.json(`Today is ${todayLine()}, time zone ${tz}. Turn the text below into items for my second brain. Reply with only JSON: {"items":[{"type":"task"|"event"|"document"|"fact"|"grocery","title":"short title in the text's language","due":"YYYY-MM-DD or null (tasks)","start":"YYYY-MM-DDTHH:MM or null (events)","end":"YYYY-MM-DDTHH:MM or null","location":"string or null","expires":"YYYY-MM-DD or null (documents: passports, licenses, insurance, warranties, subscriptions)"}]}. Use event only when there is a specific date and time. A bill with a deadline is a task with a due date. Things to buy are grocery items, one per item. Facts about me or people I know are facts. Never invent dates.\n\nTEXT:\n${source}`, { modelTier: 'quick', cache: false });
+  const items = Array.isArray(out && out.items) ? out.items : [];
+  return items.filter(i => i && i.title).slice(0, 15).map((i, n) => ({ ...i, n, saved: false }));
+}
+const TYPE_LABEL = { task: ['Task', 'p-acc'], event: ['Calendar', 'p-you'], document: ['Document', 'p-you'], fact: ['Fact', 'p-off'], grocery: ['Grocery', 'p-ok'] };
+function propsHtml(props, key) {
+  if (props === 'loading') return '<p class="muted">Sorting…</p>';
+  if (!props.length) return '<p class="muted">Nothing to file from this.</p>';
+  return props.map(p => {
+    const t = TYPE_LABEL[p.type] || ['Note', 'p-off'];
+    const sub = p.type === 'event' ? [p.start && p.start.replace('T', ' '), p.location].filter(Boolean).join(' · ') : p.type === 'task' ? (p.due ? 'due ' + p.due : '') : p.type === 'document' ? (p.expires ? 'expires ' + p.expires : 'no expiry date') : '';
+    const verb = p.type === 'event' ? 'Add to calendar' : 'Save';
+    return `<div class="prop"><span class="pill ${t[1]}">${t[0]}</span><span dir="auto"><b>${esc(p.title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>${p.saved ? '<span class="pill p-ok">Saved</span>' : `<button class="btn sm ${p.type === 'event' ? 'you' : ''}" data-saveprop="${esc(key)}|${p.n}" ${(p.type === 'event' && !p.start) ? 'disabled title="No time given"' : ''}>${p.saving ? '…' : verb}</button>`}</div>`;
+  }).join('') + (props.some(p => !p.saved) ? `<button class="btn sm ghost" data-saveall="${esc(key)}">Save all except calendar</button>` : '');
+}
+function propsFor(key) { return key === 'capture' ? S.capture.props : (S.open[key.slice(2)] || {}).props; }
+async function saveProp(key, n) {
+  const props = propsFor(key); if (!Array.isArray(props)) return;
+  const p = props.find(x => x.n === n); if (!p || p.saved || p.saving) return;
+  p.saving = true; repaintProps(key);
+  let ok = false;
+  if (p.type === 'event') {
+    try {
+      const start = new Date(p.start); const end = p.end ? new Date(p.end) : new Date(start.getTime() + 3600000);
+      await S.cap.mcp.callTool(CAL, 'create_event', { summary: p.title, startTime: isoLocal(start), endTime: isoLocal(end), ...(p.location ? { location: p.location } : {}) });
+      ok = true; try { await S.cap.mcp.invalidate(CAL); } catch {}
+    } catch (e) { toast(e.code === 'server_unavailable' || e.code === 'upstream_error' ? 'Calendar didn’t confirm. Check your calendar before trying again.' : mcpCopy(CAL, e)); }
+  } else if (p.type === 'task') ok = await addBrain('tasks', { title: p.title, due: p.due || null, done: false });
+  else if (p.type === 'document') ok = await addBrain('docs', { name: p.title, expires: p.expires || null, where: '' });
+  else if (p.type === 'grocery') ok = await addBrain('groceries', { item: p.title, done: false });
+  else ok = await addBrain('facts', { text: p.title });
+  p.saving = false; p.saved = ok; repaintProps(key);
+}
+async function saveAll(key) { const props = propsFor(key); if (!Array.isArray(props)) return; for (const p of props) if (!p.saved && p.type !== 'event') await saveProp(key, p.n); }
+function repaintProps(key) { if (key === 'capture') paintSection('capture'); else paintSection('mail'); }
+
+/* ---------- CAPTURE ---------- */
+function skCapture() {
+  return `<div class="card">
+      <button class="mic" id="micBtn" aria-label="Dictate" hidden>${ICON.capture}</button>
+      <p class="muted" id="micHint" style="text-align:center" hidden></p>
+      <label class="eyebrow" for="capText">What’s on your mind</label>
+      <textarea id="capText" rows="4" dir="auto" placeholder="e.g. Renew passport, it expires 16 Feb. Dentist Tuesday 8:40. Buy milk and eggs. Yael's birthday is 12 Jan.">${esc(S.capture.text)}</textarea>
+      <div class="btns"><button class="btn" id="sortBtn" data-act="sort">Sort it</button><button class="btn ghost" data-act="clearcap">Clear</button></div>
+      <p class="muted">Claude splits it into tasks, calendar events, documents with expiry dates, facts and groceries. You confirm each one.</p>
+    </div>
+    <div id="capture" class="stack"></div>`;
+}
+function paintCapture(el) {
+  const mic = $('micBtn'), hint = $('micHint');
+  if (mic) { mic.hidden = !S.cap.dict; mic.classList.toggle('on', S.capture.listening); hint.hidden = !S.cap.dict; hint.textContent = S.capture.listening ? (S.capture.partial || 'Listening… tap to stop') : 'Tap to dictate'; }
+  const sb = $('sortBtn'); if (sb) sb.disabled = S.capture.state === 'loading' || !S.cap.sample;
+  if (S.capture.state === 'loading') { el.innerHTML = '<p class="muted">Sorting…</p>'; return; }
+  if (S.capture.err) { el.innerHTML = `<div class="notice bad">${esc(S.capture.err)}</div>`; return; }
+  el.innerHTML = S.capture.props ? `<div class="eyebrow">Filed as</div>${propsHtml(S.capture.props, 'capture')}` : '';
+}
+async function runSort() {
+  const t = ($('capText') || {}).value || ''; S.capture.text = t;
+  if (!t.trim()) { toast('Type or dictate something first.'); return; }
+  S.capture = { ...S.capture, state: 'loading', err: null, props: null }; paintSection('capture');
+  try { S.capture.props = await proposeFrom(t); S.capture.state = 'ok'; }
+  catch (e) { S.capture.state = 'error'; S.capture.err = sampleCopy(e); }
+  paintSection('capture');
+}
+function toggleDictation() {
+  const d = S.cap.dict; if (!d) return;
+  if (d.active()) { d.stop(); return; }
+  d.start().catch(e => { if (e.code === 'not_granted') toast('Microphone is off for this app. Type instead.'); else if (e.code === 'unavailable') { S.cap.dict = null; paintSection('capture'); } else if (e.code !== 'stopped' && e.code !== 'dismissed') toast('Dictation didn’t start. Try again.'); });
+}
+
+/* ---------- ASK ---------- */
+function skAsk() {
+  return `<div class="chips">${['What do I need to deal with this week?', 'Any bills or payments due?', 'When does my passport expire?', 'What did I promise people over email?'].map(q => `<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div><div class="chat" id="chat"></div>`;
+}
+function paintChat(el) {
+  if (!S.cap.sample) { el.innerHTML = '<div class="bubble note">Claude isn’t available in this view. Open the app on claude.ai.</div>'; return; }
+  const msgs = S.chat.length ? S.chat : [{ role: 'assistant', content: 'Ask me anything about your life. I can search your Gmail, read your calendar and check what you’ve saved in Brain.' }];
+  el.innerHTML = msgs.map(m => `<div class="bubble ${m.role === 'user' ? 'me' : m.role === 'note' ? 'note' : 'ai'}" dir="auto">${esc(m.content)}</div>`).join('') + (S.chatState === 'thinking' ? `<div class="bubble note" id="thinking">${esc(S.chatStatus || 'Thinking…')}</div>` : '');
+  const b = $('askBtn'); if (b) b.disabled = S.chatState === 'thinking';
+  $('screen').scrollTop = $('screen').scrollHeight;
+}
+let askCtl = null;
+async function ask(q) {
+  q = String(q || '').trim(); if (!q || S.chatState === 'thinking' || !S.cap.sample) return;
+  S.chat.push({ role: 'user', content: q }); S.chatState = 'thinking'; S.chatStatus = 'Thinking…'; paintSection('chat'); paintTop();
+  const rules = `You are my second brain, inside my phone app. Today is ${todayLine()}, time zone ${tz}. Answer from my real data using the tools: search_email (Gmail search syntax), read_email, calendar, and brain (my saved tasks, documents, facts, groceries). Be brief and concrete, with dates. Answer in the language I write in. You cannot send email, pay, book or log in anywhere: say what I should do instead. If you can't find something, say so.`;
+  const turns = [{ role: 'user', content: rules }, ...S.chat.filter(m => m.role === 'user' || m.role === 'assistant').slice(-10)];
+  const setStatus = s => { S.chatStatus = s; const t = $('thinking'); if (t) t.textContent = s; };
+  const tools = [
+    { name: 'search_email', description: 'Search my Gmail. Input a Gmail query like "from:bank newer_than:30d" or "ארנונה". Returns up to 10 threads with id, date, sender, subject, snippet.', inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
+      execute: async (i, ctx) => { setStatus('Searching your email…'); const r = await S.cap.mcp.callTool(GMAIL, 'search_threads', { query: String(i.query || ''), pageSize: 10, view: 'THREAD_VIEW_MINIMAL' }, { signal: ctx.signal }); return threadsCompact((r.payload || {}).threads); } },
+    { name: 'read_email', description: 'Read one Gmail thread by id (from search_email). Returns the last messages as plain text.', inputSchema: { type: 'object', properties: { threadId: { type: 'string' } }, required: ['threadId'] },
+      execute: async (i, ctx) => { setStatus('Reading an email…'); const r = await S.cap.mcp.callTool(GMAIL, 'get_thread', { threadId: String(i.threadId || ''), messageFormat: 'PLAIN_TEXT' }, { signal: ctx.signal }); const ms = ((r.payload || {}).messages || []).slice(-3); return ms.map(m => `FROM ${m.sender || ''} | ${m.date || ''} | ${m.subject || ''}\n${String(m.plaintextBody || m.snippet || '').slice(0, 4000)}`).join('\n---\n'); } },
+    { name: 'calendar', description: 'List my calendar events between two dates. Input start and end as YYYY-MM-DD. Returns time, title, location per event.', inputSchema: { type: 'object', properties: { start: { type: 'string' }, end: { type: 'string' } }, required: ['start', 'end'] },
+      execute: async (i, ctx) => { setStatus('Checking your calendar…'); const r = await S.cap.mcp.callTool(CAL, 'list_events', { startTime: String(i.start) + 'T00:00:00', endTime: String(i.end) + 'T23:59:00', orderBy: 'startTime', pageSize: 50 }, { signal: ctx.signal }); return eventsCompact((r.payload || {}).events); } },
+    { name: 'brain', description: 'Return everything I saved in my second brain: open tasks with due dates, documents with expiry dates and where they are kept, facts and preferences, grocery list.', execute: () => { setStatus('Checking your brain…'); return brainText(); } }
+  ];
+  askCtl = new AbortController();
+  try {
+    const lim = await S.cap.sample.limits().catch(() => null);
+    let r;
+    if (lim && lim.tools && S.cap.mcp) r = await S.cap.sample(turns, { tools, signal: askCtl.signal });
+    else {
+      const ctx = `MY DATA (no live search available here):\nCALENDAR:\n${eventsCompact(S.cal.events)}\nINBOX:\n${threadsCompact(S.mail.threads)}\nBRAIN:\n${brainText()}`;
+      r = await S.cap.sample([{ role: 'user', content: rules + '\n\n' + ctx }, ...turns.slice(1)], { cache: false, signal: askCtl.signal });
+    }
+    S.chat.push({ role: 'assistant', content: r.text });
+  } catch (e) {
+    if (e.text) S.chat.push({ role: 'assistant', content: e.text });
+    S.chat.push({ role: 'note', content: sampleCopy(e) });
+  }
+  S.chatState = 'idle'; paintSection('chat');
+}
+
+/* ---------- BRAIN ---------- */
+function skBrain() {
+  return `<div id="brainNote"></div>
+    <div class="card"><div class="eyebrow">Tasks</div><form class="addrow three" data-add="tasks"><input type="text" name="a" placeholder="New task" aria-label="Task" dir="auto" required><input type="date" name="b" aria-label="Due date"><button class="btn sm">Add</button></form><div id="b-tasks"></div></div>
+    <div class="card"><div class="eyebrow">Documents & expiries</div><form class="addrow three" data-add="docs"><input type="text" name="a" placeholder="Passport, car insurance…" aria-label="Document" dir="auto" required><input type="date" name="b" aria-label="Expires"><button class="btn sm">Add</button></form><div id="b-docs"></div><p class="muted">Keep numbers (ID, account, policy) in the document itself, not here.</p></div>
+    <div class="card"><div class="eyebrow">Facts, people & preferences</div><form class="addrow" data-add="facts"><input type="text" name="a" placeholder="Yael's birthday is 12 Jan · Appointments only mornings" aria-label="Fact" dir="auto" required><button class="btn sm">Add</button></form><div id="b-facts"></div></div>
+    <div class="card"><div class="eyebrow">People</div><form class="stack" data-add="people"><input type="text" name="a" placeholder="Name (Yael)" aria-label="Name" dir="auto" required><div class="addrow"><input type="tel" name="b" placeholder="Phone 050…" aria-label="Phone"><input type="email" name="c" placeholder="Email" aria-label="Email"></div><button class="btn sm">Add person</button></form><div id="b-people"></div><p class="muted">Used by Send a message. Stored privately, only for you.</p></div>
+    <div class="card"><div class="eyebrow">Grocery list</div><form class="addrow" data-add="groceries"><input type="text" name="a" placeholder="Milk" aria-label="Grocery item" dir="auto" required><button class="btn sm">Add</button></form><div id="b-groceries"></div><button class="btn sm ghost" data-act="cleargroc">Clear checked</button></div>
+    <div class="card"><div class="eyebrow">Connected</div><div id="b-tools"></div></div>`;
+}
+function paintBrainAll() {
+  paintSection('due'); paintTabs();
+  const note = $('brainNote');
+  if (note) {
+    if (!S.cap.db || !S.uid) note.innerHTML = '<div class="notice warn">Sign in to claude.ai to keep your brain. It’s stored privately for you with this app.</div>';
+    else if (S.brainState === 'slow') note.innerHTML = '<div class="notice">Your brain is taking a while to load. It may be out of date.</div>';
+    else if (String(S.brainState).startsWith('error')) note.innerHTML = '<div class="notice bad">Your brain couldn’t load. Reopen the app.</div>';
+    else note.innerHTML = '';
+  }
+  const b = S.brain;
+  const L = (id, html, empty) => { const el = $(id); if (el) el.innerHTML = html || `<p class="muted">${empty}</p>`; };
+  L('b-tasks', [...b.tasks].sort((x, y) => (x.done - y.done) || String(x.due || '9').localeCompare(String(y.due || '9'))).map(t => { const d = daysUntil(t.due); return `<div class="li ${t.done ? 'done' : ''}"><input type="checkbox" data-toggle="tasks|${esc(t.id)}" ${t.done ? 'checked' : ''} aria-label="Done"><span dir="auto">${esc(t.title)}${t.due ? ` <span class="num ${!t.done && d !== null && d < 0 ? 'late' : !t.done && d !== null && d <= 3 ? 'soon' : 'muted'}">${esc(t.due)}</span>` : ''}</span><button class="x" data-del="tasks|${esc(t.id)}" aria-label="Delete">×</button></div>`; }).join(''), 'No tasks yet.');
+  L('b-docs', [...b.docs].sort((x, y) => String(x.expires || '9').localeCompare(String(y.expires || '9'))).map(d => { const n = daysUntil(d.expires); return `<div class="li"><span></span><span dir="auto">${esc(d.name)}${d.expires ? ` <span class="num ${n !== null && n < 0 ? 'late' : n !== null && n <= 90 ? 'soon' : 'muted'}">${esc(d.expires)}${n !== null ? ' · ' + (n < 0 ? 'expired' : n + 'd') : ''}</span>` : ''}</span><button class="x" data-del="docs|${esc(d.id)}" aria-label="Delete">×</button></div>`; }).join(''), 'Add your passport, licenses and insurance to get warned before they expire.');
+  L('b-facts', b.facts.map(f => `<div class="li"><span></span><span dir="auto">${esc(f.text)}</span><button class="x" data-del="facts|${esc(f.id)}" aria-label="Delete">×</button></div>`).join(''), 'Facts help Claude write in your voice and plan around you.');
+  L('b-people', [...b.people].sort((x, y) => String(x.name).localeCompare(String(y.name))).map(p => `<div class="li"><span></span><span dir="auto"><b>${esc(p.name)}</b> <span class="muted">${esc([p.phone, p.email].filter(Boolean).join(' · '))}</span></span><button class="x" data-del="people|${esc(p.id)}" aria-label="Delete">×</button></div>`).join(''), 'No people saved yet.');
+  if ($('msg')) paintSection('msg');
+  L('b-groceries',b.groceries.map(g => `<div class="li ${g.done ? 'done' : ''}"><input type="checkbox" data-toggle="groceries|${esc(g.id)}" ${g.done ? 'checked' : ''} aria-label="Got it"><span dir="auto">${esc(g.item)}</span><button class="x" data-del="groceries|${esc(g.id)}" aria-label="Delete">×</button></div>`).join(''), 'List is empty.');
+  const tl = $('b-tools');
+  if (tl) {
+    const st = s => s === 'ok' ? ['Connected', 'p-ok'] : s === 'allow' ? ['Needs your OK', 'p-you'] : s === 'error' ? ['Problem', 'p-bad'] : ['Not checked yet', 'p-off'];
+    const rows = [['Gmail · read, draft', st(S.tools.gmail)], ['Google Calendar · read, add', st(S.tools.cal)], ['Claude · brief, sort, Ask', S.cap.sample ? ['On', 'p-ok'] : ['Unavailable', 'p-off']], ['Dictation', S.cap.dict ? ['On', 'p-ok'] : ['Not in this app view', 'p-off']], ['WhatsApp, bank, health fund', ['Not connected', 'p-off']]];
+    tl.innerHTML = rows.map(r => `<div class="toolrow"><span>${r[0]}</span><span class="pill ${r[1][1]}">${r[1][0]}</span></div>`).join('') + (S.cap.perms ? '<button class="btn sm ghost" data-act="perms">Manage permissions</button>' : '');
+  }
+}
+
+/* ---------- section painter ---------- */
+function paintSection(name) {
+  const map = { qa: ['qa', paintQa], msg: ['msg', paintMsg], cal: ['cal', paintCal], mail: ['mail', paintMail], brief: ['brief', paintBrief], due: ['due', paintDue], setup: ['setup', paintSetup], capture: ['capture', paintCapture], chat: ['chat', paintChat] };
+  const m = map[name]; if (!m) return; const el = $(m[0]); if (el) m[1](el);
+  if (name === 'cal' || name === 'mail') paintSection('setup');
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]'); if (t) { go(t.dataset.tab); return; }
+  const a = e.target.closest('[data-act]');
+  if (a) {
+    const act = a.dataset.act;
+    if (act === 'refresh') { refreshAll(); toast('Refreshing…'); }
+    if (act === 'brief') runBrief(!!S.brief.text);
+    if (act === 'sort') runSort();
+    if (act === 'clearcap') { S.capture = { ...S.capture, text: '', props: null, err: null, state: 'idle' }; const c = $('capText'); if (c) c.value = ''; paintSection('capture'); }
+    if (act === 'clearchat') { if (askCtl) askCtl.abort(); S.chat = []; S.chatState = 'idle'; paintSection('chat'); paintTop(); }
+    if (act === 'cleargroc') S.brain.groceries.filter(g => g.done).forEach(g => delBrain('groceries', g.id));
+    if (act === 'msgemail') { const box = $('msgText'); if (box) S.msg.text = box.value; S.msg.confirm = true; paintSection('msg'); }
+    if (act === 'msgcancel') { S.msg.confirm = false; paintSection('msg'); }
+    if (act === 'msgsend') sendMsgEmail();
+    if (act === 'msgcopy') { const box = $('msgText'); const t = box ? box.value : S.msg.text; navigator.clipboard.writeText(t).then(() => toast('Copied.'), () => { if (box) { box.focus(); box.select(); } toast('Select the text and copy it.'); }); }
+    if (act === 'perms' && S.cap.perms) S.cap.perms.manage().catch(() => toast('Use the app’s Permissions menu.'));
+    return;
+  }
+  const al = e.target.closest('[data-allow]'); if (al) { allow(al.dataset.allow); return; }
+  const v = e.target.closest('[data-view]'); if (v) { S.mail.view = v.dataset.view; S.open = {}; document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === S.mail.view)); watchMail(); return; }
+  const th = e.target.closest('[data-thread]'); if (th) { openThread(th.dataset.thread); return; }
+  const sd = e.target.closest('[data-savedraft]'); if (sd) { saveDraft(sd.dataset.savedraft); return; }
+  const ex = e.target.closest('[data-extract]'); if (ex) { extractThread(ex.dataset.extract); return; }
+  const sp = e.target.closest('[data-saveprop]'); if (sp) { const [k, n] = sp.dataset.saveprop.split('|'); saveProp(k, Number(n)); return; }
+  const qa = e.target.closest('[data-qaadd]'); if (qa) { qaAdd(Number(qa.dataset.qaadd)); return; }
+  const sa = e.target.closest('[data-saveall]'); if (sa) { saveAll(sa.dataset.saveall); return; }
+  const q = e.target.closest('[data-q]'); if (q) { ask(q.dataset.q); return; }
+  const dl = e.target.closest('[data-del]'); if (dl) { const [c, id] = dl.dataset.del.split('|'); delBrain(c, id); return; }
+  if (e.target.closest('#micBtn')) { toggleDictation(); return; }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'msgTo') { S.msg.to = e.target.value; const o = $('msgOther'); if (o) o.hidden = S.msg.to !== '__other'; if (S.msg.text) paintSection('msg'); return; }
+  const tg = e.target.closest('[data-toggle]'); if (tg) { const [c, id] = tg.dataset.toggle.split('|'); updBrain(c, id, { done: tg.checked }); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'capText') S.capture.text = e.target.value;
+  if (e.target.id === 'qaText') S.qa.text = e.target.value;
+  if (e.target.id === 'msgAsk') S.msg.ask = e.target.value;
+  if (e.target.id === 'msgOther') { S.msg.other = e.target.value; const w = $('waLink'); const h = waHref(); if (w && h) w.href = h; }
+  if (e.target.id === 'msgText') { S.msg.text = e.target.value; const w = $('waLink'); const h = waHref(); if (w && h) w.href = h; }
+  const qf = e.target.closest('[data-qaf]'); if (qf && S.qa.events) { const [i, f] = qf.dataset.qaf.split('|'); const ev = S.qa.events[Number(i)]; if (ev) ev[f] = e.target.value; }
+  const db = e.target.closest('[data-draftbox]'); if (db && S.open[db.dataset.draftbox]) S.open[db.dataset.draftbox].draft = db.value;
+});
+document.addEventListener('keydown', e => {
+  if (e.target.id === 'askInput' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); const v = e.target.value; e.target.value = ''; ask(v); }
+});
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (e.target.id === 'askForm') { const i = $('askInput'); const v = i.value; i.value = ''; ask(v); return; }
+  if (e.target.id === 'qaForm') { runQuickAdd(); return; }
+  if (e.target.id === 'msgForm') { writeMsg(); return; }
+  const col = e.target.dataset.add; if (!col) return;
+  const a = e.target.elements.a.value.trim(); const b = e.target.elements.b ? e.target.elements.b.value.trim() : ''; const c = e.target.elements.c ? e.target.elements.c.value.trim() : '';
+  if (!a) return;
+  if (col === 'people' && !b && !c) { toast('Add a phone number or an email.'); return; }
+  const data = col === 'tasks' ? { title: a, due: b || null, done: false } : col === 'docs' ? { name: a, expires: b || null, where: '' } : col === 'facts' ? { text: a } : col === 'people' ? { name: a, phone: b, email: c } : { item: a, done: false };
+  if (await addBrain(col, data)) e.target.reset();
+});
+
+/* ---------- boot ---------- */
+go('today');
+(async () => {
+  const c = window.claude;
+  if (!c || !c.use) { paintAll(); return; }
+  const [mcp, db, sample, dict, user, perms] = await Promise.all(['mcp', 'db', 'sample', 'dictation', 'user', 'permissions'].map(n => c.use(n).catch(() => null)));
+  Object.assign(S.cap, { mcp, db, sample, dict, user, perms });
+  if (user && db) { try { S.uid = await user.id(); } catch { S.uid = null; } }
+  if (db && S.uid) subscribeBrain(); else S.brainState = 'none';
+  if (dict) {
+    dict.onFinal(({ text }) => { const box = $('capText'); const cur = box ? box.value : S.capture.text; S.capture.text = (cur ? cur : '') + (cur ? text : text.trimStart()); if (box) box.value = S.capture.text; });
+    dict.onPartial(({ text }) => { S.capture.partial = text; const h = $('micHint'); if (h && S.capture.listening) h.textContent = text || 'Listening… tap to stop'; });
+    dict.onState(({ state, reason }) => { S.capture.listening = state !== 'idle'; if (state === 'idle') S.capture.partial = ''; if (reason === 'unavailable') S.cap.dict = null; paintSection('capture'); });
+  }
+  if (mcp) { watchCal(); watchMail(); } else { S.cal.state = 'error'; S.cal.err = { code: 'not_granted' }; S.mail.state = 'error'; S.mail.err = { code: 'not_granted' }; }
+  paintAll();
+})();
+</script>
