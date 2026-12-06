@@ -9,6 +9,7 @@
   --bg: #E9ECF3; --app: #F6F7FB; --surface: #FFFFFF; --ink: #161A2C; --muted: #5B6279; --line: #DFE3EC;
   --accent: #3346C9; --accent-soft: #E7EAFB; --you: #A85A06; --you-soft: #FCEFD9; --ok: #1D7A4C; --ok-soft: #E0F2E8;
   --bad: #B42318; --bad-soft: #FDE8E6; --off: #80869A; --off-soft: #ECEEF3; --on-accent: #FFFFFF;
+  --paper: #FFFFFF; --paper-under: #DADEE9; --paper-line: #E1E4EC; --pen: #D6361F; --wknd: #B4402F;
   --font-ui: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Arial Hebrew", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -17,12 +18,14 @@
     --bg: #080A14; --app: #0F1222; --surface: #181C30; --ink: #E6E8F2; --muted: #9AA0B8; --line: #2A2F47;
     --accent: #8E9CFF; --accent-soft: #242B56; --you: #F2A950; --you-soft: #3A2912; --ok: #62CC95; --ok-soft: #142E24;
     --bad: #FF8A7A; --bad-soft: #3A1B18; --off: #7A8098; --off-soft: #1F2338; --on-accent: #0F1222; color-scheme: dark;
+    --paper: #1C2138; --paper-under: #12162A; --paper-line: #2E3452; --pen: #FF7A63; --wknd: #E88C7D;
   }
 }
 :root[data-theme="dark"] {
   --bg: #080A14; --app: #0F1222; --surface: #181C30; --ink: #E6E8F2; --muted: #9AA0B8; --line: #2A2F47;
   --accent: #8E9CFF; --accent-soft: #242B56; --you: #F2A950; --you-soft: #3A2912; --ok: #62CC95; --ok-soft: #142E24;
   --bad: #FF8A7A; --bad-soft: #3A1B18; --off: #7A8098; --off-soft: #1F2338; --on-accent: #0F1222; color-scheme: dark;
+  --paper: #1C2138; --paper-under: #12162A; --paper-line: #2E3452; --pen: #FF7A63; --wknd: #E88C7D;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
@@ -38,53 +41,97 @@ a { color: var(--accent); }
 
 .top { padding: 14px 18px 10px; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); }
 .top h1 { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
-.top .sub { font-size: 12.5px; color: var(--muted); }
+.top .sub { font-size: 12px; color: var(--muted); }
 .top .act { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--accent); padding: 6px 10px; border-radius: 9px; background: var(--accent-soft); }
 
 .screen { flex: 1; overflow-y: auto; padding-block: 14px 28px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 12px; }
-.tabs { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); background: var(--surface); padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px)); padding-left: max(6px, env(safe-area-inset-left, 0px)); padding-right: max(6px, env(safe-area-inset-right, 0px)); }
+.tabs { display: grid; grid-template-columns: repeat(6, 1fr); border-top: 1px solid var(--line); background: var(--surface); padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px)); padding-left: max(6px, env(safe-area-inset-left, 0px)); padding-right: max(6px, env(safe-area-inset-right, 0px)); }
 .tab { display: grid; justify-items: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--muted); padding: 6px 0; border-radius: 10px; position: relative; }
 .tab svg { width: 22px; height: 22px; }
 .tab[aria-current="page"] { color: var(--accent); }
-.badge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; background: var(--you); color: var(--on-accent); font-size: 10.5px; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+.badge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; background: var(--you); color: var(--on-accent); font-size: 11px; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
 
-.eyebrow { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
 .muted { color: var(--muted); font-size: 13px; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .stack { display: grid; gap: 8px; }
-.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
 .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .p-ok { background: var(--ok-soft); color: var(--ok); } .p-you { background: var(--you-soft); color: var(--you); }
 .p-acc { background: var(--accent-soft); color: var(--accent); } .p-off { background: var(--off-soft); color: var(--off); }
 .p-bad { background: var(--bad-soft); color: var(--bad); }
 
-.btn { border-radius: 11px; padding: 9px 14px; font-weight: 700; font-size: 14px; background: var(--accent); color: var(--on-accent); }
+.btn { border-radius: 11px; padding: 9px 14px; font-weight: 700; font-size: 15px; background: var(--accent); color: var(--on-accent); }
 .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); font-weight: 600; }
 .btn.you { background: var(--you); }
 .btn.sm { padding: 5px 10px; font-size: 13px; border-radius: 9px; }
 .btns { display: flex; flex-wrap: wrap; gap: 8px; }
 
-.hero { background: var(--accent); color: var(--on-accent); border: 0; }
-.hero .muted, .hero .eyebrow { color: inherit; opacity: .8; }
-.hero .btn { background: var(--on-accent); color: var(--accent); }
-.brief { white-space: pre-wrap; font-size: 14.5px; }
+.brief { white-space: pre-wrap; font-size: 15px; }
 
 .ev { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .ev:last-child { border-bottom: 0; }
 .ev time { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 2px; }
-.ev b { display: block; font-size: 14.5px; }
+.ev b { display: block; font-size: 15px; }
 .dayhead { font-weight: 700; font-size: 13px; color: var(--muted); padding-top: 6px; }
 
+/* wall calendar: a paper sheet hung on wire rings, a page peeking out underneath, today circled in pen */
+.wall { position: relative; margin-top: 12px; }
+.rings { position: absolute; top: -10px; left: 0; right: 0; display: flex; justify-content: space-around; padding: 0 20px; pointer-events: none; z-index: 2; }
+.rings i { width: 9px; height: 24px; border-radius: 5px; background: linear-gradient(90deg, #565d72, #d6dae6 50%, #565d72); box-shadow: 0 2px 3px rgba(0, 0, 0, .35); }
+.sheet { background: var(--paper); border: 1px solid var(--paper-line); border-radius: 10px; overflow: hidden; min-width: 0;
+  box-shadow: 0 2px 0 -1px var(--paper-under), 0 3px 0 -1px var(--paper-line), 0 6px 0 -2px var(--paper-under), 0 7px 0 -2px var(--paper-line), 0 14px 22px -14px rgba(20, 26, 60, .45); }
+.wh { background: var(--accent); color: var(--on-accent); padding: 22px 10px 10px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+.wh .mo { text-align: center; line-height: 1.1; min-width: 0; }
+.wh .mo b { display: block; font-size: 24px; font-weight: 700; letter-spacing: -.01em; }
+.wh .mo span { font-family: var(--font-mono); font-size: 12px; letter-spacing: .14em; opacity: .85; }
+.wh .cn { width: 36px; height: 36px; border-radius: 50%; font-size: 20px; line-height: 1; display: grid; place-items: center; background: rgba(255, 255, 255, .16); color: inherit; }
+.wh .cn:hover { background: rgba(255, 255, 255, .28); }
+.wh .cn:focus-visible { outline-color: var(--on-accent); }
+.wk7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-bottom: 1px solid var(--paper-line); }
+.wk7 span { text-align: center; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 6px 0; }
+.wk7 span:nth-child(n+6), .cd.wk .dn { color: var(--wknd); }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.cd { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-width: 0; min-height: 64px; padding: 5px 3px 4px; text-align: left; background: var(--paper); border-right: 1px solid var(--paper-line); border-bottom: 1px solid var(--paper-line); }
+.cd:nth-child(7n) { border-right: 0; }
+.cd.out { background: var(--app); }
+.cd.out .dn { opacity: .45; }
+.cd.sel { box-shadow: inset 0 0 0 2px var(--accent); background: var(--accent-soft); }
+.cd:focus-visible { outline-offset: -3px; }
+.dn { position: relative; z-index: 0; align-self: flex-start; margin: 0 0 1px 3px; font-family: var(--font-mono); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--paper-ink, var(--ink)); }
+.cd.now .dn { color: var(--pen); }
+.cd.now .dn::before { content: ""; position: absolute; inset: -3px -5px; border: 2px solid var(--pen); border-radius: 55% 45% 52% 48% / 48% 56% 44% 52%; transform: rotate(-8deg); z-index: -1; }
+.ce { display: block; font-size: 11px; line-height: 1.3; padding: 0 3px; border-radius: 3px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.cd.sel .ce { background: var(--surface); }
+.cel { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+@media (max-width: 400px) { .cel { flex-direction: row; flex-wrap: wrap; gap: 3px; padding-left: 3px; } .ce, .cd.sel .ce { width: 9px; height: 9px; padding: 0; border-radius: 50%; font-size: 0; background: var(--accent); } }
+.cm { font-size: 11px; color: var(--muted); padding-left: 3px; font-weight: 600; }
+.agenda { padding: 10px 14px 12px; display: grid; gap: 2px; }
+.agenda .dayhead { padding-top: 0; }
+.wfoot { display: flex; justify-content: space-between; gap: 8px; padding: 0 14px 10px; font-size: 12px; color: var(--muted); }
+/* money tab */
+.sums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sum { background: var(--app); border-radius: 12px; padding: 9px 10px; display: grid; gap: 2px; min-width: 0; }
+.sum b { font-family: var(--font-mono); font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.sum span { font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+.sum.warn b { color: var(--bad); }
+.amt { font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+.stmt { white-space: pre-wrap; font-size: 15px; }
+.fold summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::after { content: "+"; font-size: 20px; line-height: 1; color: var(--muted); }
+.fold[open] summary::after { content: "–"; }
+.fold[open] { gap: 10px; }
 .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
 .chip { white-space: nowrap; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 11px; font-size: 13px; }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
 .mail { display: grid; gap: 4px; border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 11px 12px; min-width: 0; }
-.mail .from { font-weight: 700; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mail .subj { font-size: 14px; }
+.mail .from { font-weight: 700; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mail .subj { font-size: 15px; }
 .mail .snip { font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.mail .date { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.mail .date { font-family: var(--font-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
 .panel { border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 4px; display: grid; gap: 8px; }
 
 textarea, select, input[type="text"], input[type="tel"], input[type="email"], input[type="date"], input[type="datetime-local"] { width: 100%; font: inherit; color: var(--ink); background: var(--app); border: 1px solid var(--line); border-radius: 11px; padding: 9px 11px; resize: vertical; min-width: 0; }
@@ -93,21 +140,21 @@ textarea, select, input[type="text"], input[type="tel"], input[type="email"], in
 .mic.on { background: var(--you); box-shadow: 0 0 0 9px var(--you-soft); }
 
 .prop { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; background: var(--surface); }
-.prop small { color: var(--muted); display: block; font-size: 12.5px; }
+.prop small { color: var(--muted); display: block; font-size: 12px; }
 
 .chat { display: flex; flex-direction: column; gap: 8px; }
-.bubble { max-width: 88%; padding: 9px 12px; border-radius: 16px; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble { max-width: 88%; padding: 9px 12px; border-radius: 16px; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .bubble.me { align-self: flex-end; background: var(--accent); color: var(--on-accent); border-bottom-right-radius: 5px; }
 .bubble.ai { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 5px; }
-.bubble.note { align-self: center; background: transparent; color: var(--muted); font-size: 12.5px; }
+.bubble.note { align-self: center; background: transparent; color: var(--muted); font-size: 12px; }
 .composer { display: flex; gap: 8px; padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); border-top: 1px solid var(--line); }
 .composer textarea { resize: none; }
 
-.li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .li:last-child { border-bottom: 0; }
 .li.done span { text-decoration: line-through; color: var(--muted); }
 .li input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
-.x { color: var(--muted); font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 6px; }
+.x { color: var(--muted); font-size: 20px; line-height: 1; padding: 2px 6px; border-radius: 6px; }
 .x:hover { color: var(--bad); }
 .addrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .addrow.three { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; }
@@ -117,7 +164,7 @@ textarea, select, input[type="text"], input[type="tel"], input[type="email"], in
 .notice { font-size: 13px; padding: 9px 11px; border-radius: 10px; background: var(--off-soft); color: var(--muted); }
 .notice.warn { background: var(--you-soft); color: var(--you); }
 .notice.bad { background: var(--bad-soft); color: var(--bad); }
-.toolrow { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; padding: 7px 0; border-bottom: 1px solid var(--line); align-items: center; }
+.toolrow { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; padding: 7px 0; border-bottom: 1px solid var(--line); align-items: center; }
 .toolrow:last-child { border-bottom: 0; }
 .skeleton { height: 14px; border-radius: 6px; background: var(--off-soft); }
 </style>
@@ -148,6 +195,7 @@ const emailOf = s => { const m = String(s || '').match(/[^\s<>"]+@[^\s<>"]+/); r
 const nameOf = s => { const t = String(s || '').replace(/<[^>]*>/, '').replace(/"/g, '').trim(); return t || String(s || ''); };
 
 const ICON = {
+  money: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="3.5" y="8" width="17" height="11.5" rx="2.5"/><path d="M16 13.8h2.2"/></svg>',
   today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
   inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 13.5 6 5h12l2.5 8.5V19a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1Z"/><path d="M3.5 13.5H9l1 2h4l1-2h5.5"/></svg>',
   capture: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
@@ -167,11 +215,15 @@ const S = {
   tab: 'today',
   cap: { mcp: null, db: null, sample: null, dict: null, user: null, perms: null },
   uid: null,
-  brain: { tasks: [], docs: [], facts: [], groceries: [], people: [] },
+  brain: { tasks: [], docs: [], facts: [], groceries: [], people: [], money: [] },
+  scan: { state: 'idle', props: null, err: null },
+  stmt: { text: '', file: '', state: 'idle', out: '', err: null },
   qa: { text: '', state: 'idle', events: null, err: null },
   msg: { to: '', other: '', ask: '', text: '', subject: '', state: 'idle', confirm: false, sent: false, err: null },
   brainState: 'loading',
   cal: { state: 'loading', events: [], err: null, at: null },
+  month: { state: 'loading', events: [], err: null, at: null, loading: false },
+  calView: { y: new Date().getFullYear(), m: new Date().getMonth(), sel: ymd(new Date()) },
   mail: { view: 'unread', state: 'loading', threads: [], err: null, at: null, count: null },
   open: {},          // threadId -> { state, draft, to, subject, replyTo, props, err }
   brief: { state: 'idle', text: '' },
@@ -179,7 +231,7 @@ const S = {
   chat: [], chatState: 'idle',
   tools: { gmail: 'unknown', cal: 'unknown' }
 };
-const unsub = { cal: null, mail: null };
+const unsub = { cal: null, month: null, mail: null };
 const brainRefs = {};
 
 /* ---------- error copy ---------- */
@@ -247,6 +299,41 @@ function watchCal() {
   if (unsub.cal) unsub.cal();
   unsub.cal = S.cap.mcp.watchTool(CAL, 'list_events', calInput(), onCal, { refetchInterval: 5 * 60 * 1000, cache: { staleTime: 60000, gcTime: 3600000 } });
 }
+function gridStart() { const f = new Date(S.calView.y, S.calView.m, 1); return addDays(f, -f.getDay()); }
+function monthInput() { const gs = gridStart(); return { startTime: isoLocal(gs), endTime: isoLocal(addDays(gs, 42)), orderBy: 'startTime', pageSize: 250 }; }
+function onMonth(ev) {
+  if (ev.type === 'data') {
+    const p = ev.result.payload || {};
+    S.month = { state: 'ok', events: Array.isArray(p.events) ? p.events : [], err: null, at: ev.result.cache ? ev.result.cache.storedAt : Date.now(), loading: false };
+    S.tools.cal = 'ok';
+  } else {
+    const e = ev.error;
+    if (['server_unavailable', 'rate_limited', 'upstream_error'].includes(e.code) && S.month.state === 'ok') { S.month.err = e; S.month.loading = false; }
+    else { S.month = { state: 'error', events: [], err: e, at: null, loading: false }; S.tools.cal = needsAllow(e) ? 'allow' : 'error'; }
+  }
+  paintSection('cal'); paintSection('setup');
+}
+function watchMonth() {
+  if (!S.cap.mcp) return;
+  if (unsub.month) unsub.month();
+  unsub.month = S.cap.mcp.watchTool(CAL, 'list_events', monthInput(), onMonth, { refetchInterval: 5 * 60 * 1000, cache: { staleTime: 60000, gcTime: 3600000 } });
+}
+function calGo(y, m, sel) {
+  S.calView = { y, m, sel };
+  S.month.events = []; S.month.loading = true; S.month.err = null;
+  paintSection('cal'); watchMonth();
+}
+function calNav(a) {
+  const V = S.calView, t = new Date();
+  if (a === 'today') { calGo(t.getFullYear(), t.getMonth(), ymd(t)); return; }
+  const d = new Date(V.y, V.m + (a === 'next' ? 1 : -1), 1);
+  calGo(d.getFullYear(), d.getMonth(), d.getFullYear() === t.getFullYear() && d.getMonth() === t.getMonth() ? ymd(t) : ymd(d));
+}
+function calPick(key) {
+  const d = new Date(key + 'T00:00:00');
+  if (d.getMonth() !== S.calView.m || d.getFullYear() !== S.calView.y) { calGo(d.getFullYear(), d.getMonth(), key); return; }
+  S.calView.sel = key; paintSection('cal');
+}
 function watchMail() {
   if (!S.cap.mcp) return;
   if (unsub.mail) unsub.mail();
@@ -256,7 +343,7 @@ function watchMail() {
 async function allow(which) {
   const mcp = S.cap.mcp; if (!mcp) return;
   try {
-    if (which === 'cal') { const r = await mcp.callTool(CAL, 'list_events', calInput(), { cache: { staleTime: 60000, gcTime: 3600000, refresh: true } }); onCal({ type: 'data', result: r }); watchCal(); }
+    if (which === 'cal') { const r = await mcp.callTool(CAL, 'list_events', calInput(), { cache: { staleTime: 60000, gcTime: 3600000, refresh: true } }); onCal({ type: 'data', result: r }); watchCal(); watchMonth(); }
     else { const r = await mcp.callTool(GMAIL, 'search_threads', mailInput(), { cache: { staleTime: 60000, gcTime: 3600000, refresh: true } }); onMail({ type: 'data', result: r }); watchMail(); }
   } catch (e) { which === 'cal' ? onCal({ type: 'error', error: e }) : onMail({ type: 'error', error: e }); }
 }
@@ -264,11 +351,11 @@ async function refreshAll() {
   if (!S.cap.mcp) return;
   try { await S.cap.mcp.invalidate(CAL); } catch {}
   try { await S.cap.mcp.invalidate(GMAIL); } catch {}
-  watchCal(); watchMail();
+  watchCal(); watchMonth(); watchMail();
 }
 
 /* ---------- brain (private db) ---------- */
-const COLS = ['tasks', 'docs', 'facts', 'groceries', 'people'];
+const COLS = ['tasks', 'docs', 'facts', 'groceries', 'people', 'money'];
 function brainCol(name) { return S.cap.db.doc(`data/users/${S.uid}/brain`).collection(name); }
 function subscribeBrain() {
   let pending = COLS.length;
@@ -296,6 +383,7 @@ function brainText() {
   lines.push('TASKS: ' + (b.tasks.filter(t => !t.done).map(t => `${t.title}${t.due ? ' (due ' + t.due + ')' : ''}`).join('; ') || 'none'));
   lines.push('DOCUMENTS & EXPIRIES: ' + (b.docs.map(d => `${d.name}${d.expires ? ' expires ' + d.expires : ''}${d.where ? ' [kept: ' + d.where + ']' : ''}`).join('; ') || 'none'));
   lines.push('FACTS & PREFERENCES: ' + (b.facts.map(f => f.text).join('; ') || 'none'));
+  lines.push('BILLS TO PAY: ' + (b.money.filter(m => !m.done).map(m => `${m.title}${m.amount != null ? ' ' + m.amount + ' ' + (m.cur || '₪') : ''}${m.due ? ' due ' + m.due : ''}`).join('; ') || 'none'));
   lines.push('GROCERY LIST: ' + (b.groceries.filter(g => !g.done).map(g => g.item).join(', ') || 'empty'));
   lines.push('PEOPLE I MESSAGE: ' + (b.people.map(p => p.name).join(', ') || 'none saved'));
   return lines.join('\n');
@@ -316,11 +404,12 @@ function threadsCompact(threads) {
 }
 
 /* ---------- tabs & shell ---------- */
-const TABS = [['today', 'Today'], ['inbox', 'Inbox'], ['capture', 'Capture'], ['ask', 'Ask'], ['brain', 'Brain']];
+const TABS = [['today', 'Today'], ['inbox', 'Inbox'], ['money', 'Money'], ['capture', 'Capture'], ['ask', 'Ask'], ['brain', 'Brain']];
 function needsYouCount() {
   const tasks = S.brain.tasks.filter(t => !t.done && t.due && daysUntil(t.due) !== null && daysUntil(t.due) <= 2).length;
   const docs = S.brain.docs.filter(d => d.expires && daysUntil(d.expires) !== null && daysUntil(d.expires) <= 30).length;
-  return tasks + docs;
+  const bills = S.brain.money.filter(m => !m.done && m.due && daysUntil(m.due) !== null && daysUntil(m.due) <= 3).length;
+  return tasks + docs + bills;
 }
 function paintTabs() {
   const counts = { inbox: S.mail.count || 0, today: needsYouCount() };
@@ -328,7 +417,7 @@ function paintTabs() {
 }
 function paintTop() {
   const t = {
-    today: ['Today', todayLine()], inbox: ['Inbox', 'Gmail, sorted and drafted'], capture: ['Capture', 'Say it once, it gets filed'],
+    today: ['Today', todayLine()], inbox: ['Inbox', 'Gmail, sorted and drafted'], money: ['Money', 'Bills, statements and what’s due'], capture: ['Capture', 'Type or dictate; Claude files it'],
     ask: ['Ask your brain', 'Answers from your mail, calendar and notes'], brain: ['Your brain', 'Private to you · stored with this app']
   }[S.tab];
   const act = S.tab === 'today' || S.tab === 'inbox' ? '<button class="act" data-act="refresh">Refresh</button>' : (S.tab === 'ask' && S.chat.length ? '<button class="act" data-act="clearchat">New chat</button>' : '');
@@ -336,13 +425,13 @@ function paintTop() {
 }
 function go(tab) {
   S.tab = tab; paintTop(); paintTabs();
-  const screens = { today: skToday, inbox: skInbox, capture: skCapture, ask: skAsk, brain: skBrain };
+  const screens = { today: skToday, inbox: skInbox, money: skMoney, capture: skCapture, ask: skAsk, brain: skBrain };
   $('screen').innerHTML = screens[tab]();
   $('composer').innerHTML = tab === 'ask' ? `<form class="composer" id="askForm"><textarea id="askInput" rows="1" placeholder="Ask about your life…" aria-label="Ask"></textarea><button class="btn" type="submit" id="askBtn">Ask</button></form>` : '';
   paintAll();
   $('screen').scrollTop = tab === 'ask' ? $('screen').scrollHeight : 0;
 }
-function paintAll() { ['qa', 'msg', 'cal', 'mail', 'brief', 'due', 'setup', 'capture', 'chat'].forEach(paintSection); paintBrainAll(); }
+function paintAll() { ['qa', 'msg', 'cal', 'mail', 'brief', 'due', 'setup', 'capture', 'chat', 'moneyScan', 'moneyStmt'].forEach(paintSection); paintBrainAll(); }
 let toastTimer;
 function toast(msg) {
   let el = $('toast');
@@ -354,6 +443,12 @@ function toast(msg) {
 function skToday() {
   return `
     <div id="setup"></div>
+    <div id="cal"></div>
+    <div class="card">
+      <div class="row"><div class="eyebrow">Your brief</div><button class="btn sm" data-act="brief" id="briefBtn">Brief me</button></div>
+      <div id="brief" class="brief"></div>
+    </div>
+    <div class="card"><div class="row"><div class="eyebrow">Needs you soon</div></div><div id="due" class="stack"></div></div>
     <div class="card">
       <div class="eyebrow">Quick add to calendar</div>
       <form id="qaForm" class="stack">
@@ -362,8 +457,8 @@ function skToday() {
       </form>
       <div id="qa" class="stack"></div>
     </div>
-    <div class="card">
-      <div class="eyebrow">Send a message</div>
+    <details class="card fold">
+      <summary class="eyebrow">Send a message</summary>
       <form id="msgForm" class="stack">
         <select id="msgTo" aria-label="Send to"></select>
         <input type="text" id="msgOther" placeholder="Phone (050…) or email" aria-label="Phone or email" value="${esc(S.msg.other)}" hidden>
@@ -371,13 +466,7 @@ function skToday() {
         <button class="btn" id="msgBtn" type="submit">Write it</button>
       </form>
       <div id="msg" class="stack"></div>
-    </div>
-    <div class="card hero">
-      <div class="row"><div class="eyebrow">Your brief</div><button class="btn sm" data-act="brief" id="briefBtn">Brief me</button></div>
-      <div id="brief" class="brief"></div>
-    </div>
-    <div class="card"><div class="row"><div class="eyebrow">Needs you soon</div></div><div id="due" class="stack"></div></div>
-    <div class="card"><div class="row"><div class="eyebrow">Calendar · next 3 days</div><span class="muted" id="calAt"></span></div><div id="cal"></div></div>`;
+    </details>`;
 }
 function paintSetup(el) {
   const rows = [];
@@ -415,27 +504,71 @@ function paintDue(el) {
   if (!S.cap.db || !S.uid) { el.innerHTML = '<p class="muted">Sign in to claude.ai to keep tasks and documents.</p>'; return; }
   const items = [];
   S.brain.tasks.filter(t => !t.done && t.due).forEach(t => items.push({ kind: 'Task', title: t.title, d: daysUntil(t.due), date: t.due }));
+  S.brain.money.filter(m => !m.done && m.due).forEach(m => items.push({ kind: 'Bill', title: m.title, d: daysUntil(m.due), date: m.due }));
   S.brain.docs.filter(d => d.expires).forEach(d => items.push({ kind: 'Expires', title: d.name, d: daysUntil(d.expires), date: d.expires }));
   const soon = items.filter(i => i.d !== null && i.d <= 60).sort((a, b) => a.d - b.d).slice(0, 8);
   if (!soon.length) { el.innerHTML = `<p class="muted">Nothing due in the next 60 days. Add documents with expiry dates in Brain (passport, licenses, insurance) and they’ll show up here.</p>`; return; }
   el.innerHTML = soon.map(i => `<div class="row"><span><span class="pill ${i.kind === 'Task' ? 'p-acc' : 'p-you'}">${i.kind}</span> <span dir="auto">${esc(i.title)}</span></span><span class="num ${i.d < 0 ? 'late' : i.d <= 14 ? 'soon' : ''}">${i.d < 0 ? Math.abs(i.d) + 'd late' : i.d === 0 ? 'today' : i.d + 'd'}</span></div>`).join('');
 }
+function evDayKeys(e) {
+  const s = e.start || {}, en = e.end || {};
+  if (s.dateTime) { const d = new Date(s.dateTime); return isNaN(d) ? [] : [ymd(d)]; }
+  if (s.date) {
+    const a = new Date(s.date + 'T00:00:00'); if (isNaN(a)) return [];
+    const b = en.date ? new Date(en.date + 'T00:00:00') : addDays(a, 1); const out = [];
+    for (let d = a, n = 0; d < b && n < 42; d = addDays(d, 1), n++) out.push(ymd(d));
+    return out.length ? out : [s.date];
+  }
+  return [];
+}
+function agendaHtml(list) {
+  if (!list.length) return '<p class="muted">Nothing on this day.</p>';
+  return list.map(e => {
+    const s = e.start || {}; const d = s.dateTime ? new Date(s.dateTime) : null; const link = safeUrl(e.htmlLink);
+    return `<div class="ev"><time>${d ? esc(fmtTime(d)) : 'All day'}</time><div><b dir="auto">${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(e.summary || '(no title)')}</a>` : esc(e.summary || '(no title)')}</b>${e.location ? `<span class="muted" dir="auto">${esc(e.location)}</span>` : ''}</div></div>`;
+  }).join('');
+}
+function upcomingHtml(events) {
+  const now = new Date(), today = startOfDay();
+  const list = (events || []).filter(e => { const s = e.start || {}; const d = s.dateTime ? new Date(s.dateTime) : s.date ? new Date(s.date + 'T00:00:00') : null; return d && !isNaN(d) && (s.dateTime ? d >= now : d >= today); }).slice(0, 6);
+  if (!list.length) return '<p class="muted">Nothing coming up in this month.</p>';
+  return list.map(e => {
+    const s = e.start || {}; const d = s.dateTime ? new Date(s.dateTime) : new Date(s.date + 'T00:00:00'); const link = safeUrl(e.htmlLink);
+    return `<div class="ev"><time>${esc(d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }))}<br>${s.dateTime ? esc(fmtTime(d)) : 'All day'}</time><div><b dir="auto">${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(e.summary || '(no title)')}</a>` : esc(e.summary || '(no title)')}</b>${e.location ? `<span class="muted" dir="auto">${esc(e.location)}</span>` : ''}</div></div>`;
+  }).join('');
+}
 function paintCal(el) {
-  const at = $('calAt'); if (at) at.textContent = S.cal.at ? 'updated ' + fmtTime(new Date(S.cal.at)) : '';
-  if (S.cal.state === 'loading') { el.innerHTML = '<div class="stack"><div class="skeleton"></div><div class="skeleton" style="width:70%"></div></div>'; return; }
-  if (S.cal.state === 'error') { el.innerHTML = `<div class="notice ${needsAllow(S.cal.err) ? 'warn' : 'bad'}">${esc(mcpCopy(CAL, S.cal.err))}</div>${needsAllow(S.cal.err) ? '<button class="btn sm you" data-allow="cal">Allow Google Calendar</button>' : ''}`; return; }
-  const evs = S.cal.events;
-  if (!evs.length) { el.innerHTML = '<p class="muted">Nothing on your calendar for the next 3 days.</p>'; return; }
-  let html = '', lastDay = '';
-  evs.forEach(e => {
-    const s = e.start || {}; const d = s.dateTime ? new Date(s.dateTime) : (s.date ? new Date(s.date + 'T00:00:00') : null);
-    const day = d ? fmtDay(d) : '';
-    if (day !== lastDay) { html += `<div class="dayhead">${esc(day)}</div>`; lastDay = day; }
-    const link = safeUrl(e.htmlLink);
-    html += `<div class="ev"><time>${s.dateTime ? esc(fmtTime(d)) : 'All day'}</time><div><b dir="auto">${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(e.summary || '(no title)')}</a>` : esc(e.summary || '(no title)')}</b>${e.location ? `<span class="muted" dir="auto">${esc(e.location)}</span>` : ''}</div></div>`;
-  });
-  if (S.cal.err) html += `<p class="muted">${esc(mcpCopy(CAL, S.cal.err))} Showing the last update.</p>`;
-  el.innerHTML = html;
+  const M = S.month, V = S.calView;
+  const errHtml = M.state === 'error' ? `<div class="notice ${needsAllow(M.err) ? 'warn' : 'bad'}" style="margin:10px 14px 0">${esc(mcpCopy(CAL, M.err))}</div>${needsAllow(M.err) ? '<div style="padding:8px 14px 0"><button class="btn sm you" data-allow="cal">Allow Google Calendar</button></div>' : ''}` : '';
+  const first = new Date(V.y, V.m, 1), gs = gridStart();
+  const rows = Math.ceil((first.getDay() + new Date(V.y, V.m + 1, 0).getDate()) / 7);
+  const byDay = {}; (M.events || []).forEach(e => evDayKeys(e).forEach(k => (byDay[k] = byDay[k] || []).push(e)));
+  const todayKey = ymd(new Date());
+  let cells = '';
+  for (let i = 0; i < rows * 7; i++) {
+    const d = addDays(gs, i), k = ymd(d), list = byDay[k] || [];
+    const shown = list.slice(0, 2).map(e => `<span class="ce" dir="auto">${esc(e.summary || '(no title)')}</span>`).join('');
+    const more = list.length > 2 ? `<span class="cm">+${list.length - 2}</span>` : '';
+    cells += `<button class="cd${d.getMonth() === V.m ? '' : ' out'}${k === V.sel ? ' sel' : ''}${k === todayKey ? ' now' : ''}${d.getDay() >= 5 ? ' wk' : ''}" data-calday="${k}" aria-pressed="${k === V.sel}" aria-label="${esc(fmtDay(d))}, ${list.length} ${list.length === 1 ? 'event' : 'events'}"><span class="dn">${d.getDate()}</span>${shown ? `<span class="cel">${shown}</span>` : ''}${more}</button>`;
+  }
+  const sd = new Date(V.sel + 'T00:00:00');
+  const head = (V.sel === todayKey ? 'Today · ' : '') + fmtDay(sd);
+  const nEv = (M.events || []).length; const foot = M.loading || M.state === 'loading' ? 'Loading this month…' : M.state === 'error' ? '' : M.err ? mcpCopy(CAL, M.err) + ' Showing the last update.' : M.at ? nEv + (nEv === 1 ? ' event' : ' events') + ' in view · updated ' + fmtTime(new Date(M.at)) : '';
+  el.innerHTML = `<div class="wall">
+    <div class="rings" aria-hidden="true">${'<i></i>'.repeat(9)}</div>
+    <div class="sheet">
+      <div class="wh">
+        <button class="cn" data-calnav="prev" aria-label="Previous month">‹</button>
+        <div class="mo"><b>${esc(first.toLocaleDateString(undefined, { month: 'long' }))}</b><span>${V.y}</span></div>
+        <button class="cn" data-calnav="next" aria-label="Next month">›</button>
+      </div>
+      <div class="wk7" aria-hidden="true">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(n => `<span>${n}</span>`).join('')}</div>
+      <div class="days">${cells}</div>${errHtml}
+      <div class="agenda"><div class="dayhead">${esc(head)}</div>${agendaHtml(byDay[V.sel] || [])}</div>
+      ${M.state === 'error' || V.y !== new Date().getFullYear() || V.m !== new Date().getMonth() ? '' : `<div class="agenda" style="border-top:1px solid var(--paper-line)"><div class="dayhead">Coming up</div>${M.state === 'loading' ? '<p class="muted">Loading…</p>' : upcomingHtml(M.events)}</div>`}
+      <div class="wfoot"><span>${esc(foot)}</span>${V.y === new Date().getFullYear() && V.m === new Date().getMonth() && V.sel === todayKey ? '' : '<button class="btn sm ghost" data-calnav="today">Back to today</button>'}</div>
+    </div>
+  </div>`;
 }
 
 /* ---------- QUICK ADD ---------- */
@@ -542,6 +675,117 @@ async function sendMsgEmail() {
     toast(e.code === 'server_unavailable' || e.code === 'upstream_error' ? 'Gmail didn’t confirm. Check your Sent folder before sending again.' : mcpCopy(GMAIL, e));
   }
   paintSection('msg');
+}
+
+/* ---------- MONEY ---------- */
+const FIN_RX = /ביטוח|ארנונה|בנק|הלוואה|משכנתא|אשראי|פנסיה|שכר דירה|חשמל|מס הכנסה|ביטוח לאומי|tax|insur|bank|loan|mortgage|credit|pension|invoice|bill|rent|utilit|electric|subscription/i;
+const fmtAmt = m => { const n = Number(m.amount); return m.amount == null || m.amount === '' || !isFinite(n) ? '' : n.toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' ' + (m.cur || '₪'); };
+function totalsText(list) {
+  const by = {}; list.forEach(m => { const n = Number(m.amount); if (m.amount != null && m.amount !== '' && isFinite(n)) by[m.cur || '₪'] = (by[m.cur || '₪'] || 0) + n; });
+  const parts = Object.entries(by).map(([c, n]) => n.toLocaleString(undefined, { maximumFractionDigits: 0 }) + ' ' + c);
+  return parts.length ? parts.join(' + ') : '–';
+}
+function skMoney() {
+  return `<div id="moneyNote"></div>
+    <div class="card"><div class="eyebrow">What you owe</div><div id="moneySum" class="stack"></div></div>
+    <div class="card"><div class="eyebrow">Bills to pay</div>
+      <form class="stack" data-add="money"><input type="text" name="a" placeholder="Arnona, car insurance, Partner…" aria-label="Bill" dir="auto" required>
+        <div class="addrow three"><input type="number" name="b" step="any" min="0" inputmode="decimal" placeholder="Amount ₪" aria-label="Amount"><input type="date" name="c" aria-label="Due date"><button class="btn sm">Add</button></div></form>
+      <div id="b-money"></div>
+      <p class="muted">Tick a bill once you have paid it yourself. Claude never pays anything.</p></div>
+    <div class="card"><div class="row"><div class="eyebrow">Bills in your email</div><button class="btn sm" data-act="scanbills" id="scanBtn">Scan email</button></div><div id="moneyScan" class="stack"></div></div>
+    <div class="card"><div class="eyebrow">Finance in your brain</div><div id="moneyBrain" class="stack"></div></div>
+    <div class="card"><div class="eyebrow">Statement analysis</div>
+      <p class="muted">Export a statement from your bank or card site (CSV) and open it here. Claude reads it and tells you where the money went. Nothing is saved.</p>
+      <input type="file" id="stmtFile" accept=".csv,.txt,text/csv,text/plain" aria-label="Statement file">
+      <textarea id="stmtText" rows="4" dir="auto" placeholder="…or paste the statement rows here" aria-label="Statement text">${esc(S.stmt.text)}</textarea>
+      <div class="btns"><button class="btn" data-act="analyze" id="stmtBtn">Analyze</button><button class="btn ghost" data-act="clearstmt">Clear</button></div>
+      <div id="moneyStmt" class="stack"></div></div>
+    <div class="notice">I can’t log in to your bank or pay anything. You sign in, export the statement, and open it here.</div>`;
+}
+function paintMoneyBrain() {
+  const sum = $('moneySum');
+  const b = S.brain;
+  if (sum) {
+    if (!S.cap.db || !S.uid) sum.innerHTML = '<p class="muted">Sign in to claude.ai to keep bills.</p>';
+    else {
+      const open = b.money.filter(m => !m.done);
+      const over = open.filter(m => m.due && daysUntil(m.due) < 0);
+      const soon = open.filter(m => m.due && daysUntil(m.due) >= 0 && daysUntil(m.due) <= 14);
+      sum.innerHTML = `<div class="sums"><div class="sum"><b>${esc(totalsText(open))}</b><span>unpaid · ${open.length}</span></div><div class="sum ${over.length ? 'warn' : ''}"><b>${esc(totalsText(over))}</b><span>overdue · ${over.length}</span></div><div class="sum"><b>${esc(totalsText(soon))}</b><span>next 14 days · ${soon.length}</span></div></div>`;
+    }
+  }
+  const bm = $('b-money');
+  if (bm) bm.innerHTML = [...b.money].sort((x, y) => (!!x.done - !!y.done) || String(x.due || '9').localeCompare(String(y.due || '9'))).map(m => { const d = daysUntil(m.due); return `<div class="li ${m.done ? 'done' : ''}"><input type="checkbox" data-toggle="money|${esc(m.id)}" ${m.done ? 'checked' : ''} aria-label="Paid"><span dir="auto">${esc(m.title)} <span class="amt">${esc(fmtAmt(m))}</span>${m.due && !m.done ? ` <span class="num ${d < 0 ? 'late' : d <= 7 ? 'soon' : ''}">${d < 0 ? Math.abs(d) + 'd late' : d === 0 ? 'today' : d + 'd'}</span>` : ''}</span><button class="x" data-del="money|${esc(m.id)}" aria-label="Delete">×</button></div>`; }).join('') || '<p class="muted">No bills yet. Add one above, or scan your email.</p>';
+  const mb = $('moneyBrain');
+  if (mb) {
+    const rows = [];
+    b.docs.filter(d => FIN_RX.test(d.name || '')).forEach(d => rows.push(['Document', d.name, d.expires ? 'expires ' + d.expires : '']));
+    b.tasks.filter(t => !t.done && FIN_RX.test(t.title || '')).forEach(t => rows.push(['Task', t.title, t.due ? 'due ' + t.due : '']));
+    b.facts.filter(f => FIN_RX.test(f.text || '')).forEach(f => rows.push(['Fact', f.text, '']));
+    mb.innerHTML = rows.length ? rows.map(r => `<div class="row"><span><span class="pill p-off">${r[0]}</span> <span dir="auto">${esc(r[1])}</span></span><span class="num">${esc(r[2])}</span></div>`).join('') : '<p class="muted">Insurance, tax, loans and pension items you save in Brain or Capture show up here.</p>';
+  }
+  const note = $('moneyNote');
+  if (note) note.innerHTML = !S.cap.db || !S.uid ? '<div class="notice warn">Sign in to claude.ai to keep your bills. They are stored privately for you with this app.</div>' : '';
+}
+function paintScan(el) {
+  const sc = S.scan;
+  const b = $('scanBtn'); if (b) { b.disabled = sc.state === 'loading' || !S.cap.mcp || !S.cap.sample; b.textContent = sc.state === 'loading' ? 'Reading…' : sc.props ? 'Scan again' : 'Scan email'; }
+  if (!S.cap.mcp || !S.cap.sample) { el.innerHTML = '<p class="muted">Open the app on claude.ai to scan your email.</p>'; return; }
+  if (sc.state === 'loading') { el.innerHTML = '<p class="muted">Reading the last 45 days of bills and official mail…</p>'; return; }
+  if (sc.err) { el.innerHTML = `<div class="notice bad">${esc(sc.err)}</div>`; return; }
+  if (!sc.props) { el.innerHTML = '<p class="muted">Finds bills and payment requests in your Gmail from the last 45 days. You choose which ones to save.</p>'; return; }
+  if (!sc.props.length) { el.innerHTML = '<p class="muted">No bills or payment requests found in the last 45 days.</p>'; return; }
+  el.innerHTML = sc.props.map((p, i) => `<div class="prop"><span class="pill p-you">Bill</span><span dir="auto"><b>${esc(p.title)}</b><small>${esc([fmtAmt(p), p.due ? 'due ' + p.due : 'no due date', p.from].filter(Boolean).join(' · '))}</small></span>${p.saved ? '<span class="pill p-ok">Saved</span>' : `<button class="btn sm you" data-savebill="${i}" ${S.cap.db && S.uid ? '' : 'disabled'}>Save</button>`}</div>`).join('') + '<p class="muted">Based on email subjects and previews. Open the email to check the amount before paying.</p>';
+}
+async function scanBills() {
+  if (!S.cap.mcp || !S.cap.sample || S.scan.state === 'loading') return;
+  S.scan = { state: 'loading', props: null, err: null }; paintSection('moneyScan');
+  try {
+    const r = await S.cap.mcp.callTool(GMAIL, 'search_threads', { query: INBOX_VIEWS[1][2], pageSize: 20, view: 'THREAD_VIEW_MINIMAL' });
+    const threads = (r.payload || {}).threads || [];
+    if (!threads.length) { S.scan = { state: 'ok', props: [], err: null }; paintSection('moneyScan'); return; }
+    const out = await S.cap.sample.json(`Today is ${todayLine()}. From these email subjects and previews, list the real bills or payment requests I may still need to pay. Reply with only JSON: {"bills":[{"title":"who and what, short, in the email's language","amount":number or null,"cur":"₪ or $ or €","due":"YYYY-MM-DD or null","from":"sender name"}]}. Skip receipts for payments already made, newsletters and ads. Never invent an amount or a date that is not in the text.\n\n${threadsCompact(threads)}`, { modelTier: 'quick', cache: false });
+    const props = (Array.isArray(out && out.bills) ? out.bills : []).filter(x => x && x.title).slice(0, 10).map(x => ({ title: String(x.title), amount: x.amount == null || x.amount === '' || !isFinite(Number(x.amount)) ? null : Number(x.amount), cur: x.cur ? String(x.cur) : '₪', due: /^\d{4}-\d{2}-\d{2}$/.test(String(x.due || '')) ? String(x.due) : null, from: x.from ? String(x.from) : '' }));
+    S.scan = { state: 'ok', props, err: null };
+  } catch (e) {
+    const mcpErr = ['server_not_connected', 'needs_reauth', 'approval_required', 'not_in_manifest', 'consent_required', 'selection_required', 'blocked_by_policy', 'server_unavailable', 'tool_error', 'upstream_error'].includes(e && e.code);
+    S.scan = { state: 'error', props: null, err: mcpErr ? mcpCopy(GMAIL, e) : sampleCopy(e) };
+  }
+  paintSection('moneyScan');
+}
+async function saveBill(i) {
+  const p = S.scan.props && S.scan.props[i]; if (!p || p.saved) return;
+  if (S.brain.money.some(m => m.title === p.title && (m.due || null) === (p.due || null))) { p.saved = true; paintSection('moneyScan'); toast('Already in your bills.'); return; }
+  if (await addBrain('money', { title: p.title, amount: p.amount, cur: p.cur, due: p.due, done: false, source: 'email' })) { p.saved = true; paintSection('moneyScan'); }
+}
+function readStmtFile(f) {
+  if (!f) return;
+  if (f.size > 1500000) { toast('That file is too large. Export a shorter date range.'); return; }
+  const r = new FileReader();
+  r.onload = () => { S.stmt.text = String(r.result || ''); S.stmt.file = f.name; const t = $('stmtText'); if (t) t.value = S.stmt.text; paintSection('moneyStmt'); };
+  r.onerror = () => toast('Couldn’t read that file.');
+  r.readAsText(f);
+}
+function paintStmt(el) {
+  const st = S.stmt;
+  const b = $('stmtBtn'); if (b) { b.disabled = st.state === 'loading' || !S.cap.sample; b.textContent = st.state === 'loading' ? 'Reading…' : 'Analyze'; }
+  if (!S.cap.sample) { el.innerHTML = '<p class="muted">Claude isn’t available in this view. Open the app on claude.ai.</p>'; return; }
+  if (st.err) { el.innerHTML = `<div class="notice bad">${esc(st.err)}</div>`; return; }
+  el.innerHTML = (st.file ? `<p class="muted">Loaded ${esc(st.file)} · ${st.text.length.toLocaleString()} characters</p>` : '') + (st.out ? '<div class="stmt" id="stmtOut" dir="auto"></div>' : '');
+  const o = $('stmtOut'); if (o) o.textContent = st.out;
+}
+async function analyzeStmt() {
+  const t = (($('stmtText') || {}).value || S.stmt.text || '').trim(); S.stmt.text = t;
+  if (!t) { toast('Open a statement file or paste some rows first.'); return; }
+  if (!S.cap.sample || S.stmt.state === 'loading') return;
+  S.stmt = { ...S.stmt, state: 'loading', out: '', err: null }; paintSection('moneyStmt');
+  const cut = t.length > 14000;
+  try {
+    const r = await S.cap.sample(`Here is a bank or card statement export (CSV or pasted rows)${cut ? ', cut to its first part' : ''}. Use only numbers that appear in it and say so if you cannot tell the currency. Reply in plain text, max 14 short lines, no markdown symbols: 1) money in and money out for the period, 2) the top 5 spending categories with totals, 3) recurring charges or subscriptions, 4) anything unusual or charged twice, 5) one suggestion. Write in the language of the statement.\n\n${t.slice(0, 14000)}`, { cache: false, modelTier: 'default', onText: ({ text }) => { S.stmt.out = text; const o = $('stmtOut'); if (o) o.textContent = text; else paintSection('moneyStmt'); } });
+    S.stmt = { ...S.stmt, state: 'ok', out: r.text };
+  } catch (e) { S.stmt = { ...S.stmt, state: 'error', err: sampleCopy(e) }; }
+  paintSection('moneyStmt');
 }
 
 /* ---------- INBOX ---------- */
@@ -747,7 +991,7 @@ function skBrain() {
     <div class="card"><div class="eyebrow">Connected</div><div id="b-tools"></div></div>`;
 }
 function paintBrainAll() {
-  paintSection('due'); paintTabs();
+  paintSection('due'); paintTabs(); paintMoneyBrain();
   const note = $('brainNote');
   if (note) {
     if (!S.cap.db || !S.uid) note.innerHTML = '<div class="notice warn">Sign in to claude.ai to keep your brain. It’s stored privately for you with this app.</div>';
@@ -773,7 +1017,7 @@ function paintBrainAll() {
 
 /* ---------- section painter ---------- */
 function paintSection(name) {
-  const map = { qa: ['qa', paintQa], msg: ['msg', paintMsg], cal: ['cal', paintCal], mail: ['mail', paintMail], brief: ['brief', paintBrief], due: ['due', paintDue], setup: ['setup', paintSetup], capture: ['capture', paintCapture], chat: ['chat', paintChat] };
+  const map = { qa: ['qa', paintQa], msg: ['msg', paintMsg], cal: ['cal', paintCal], mail: ['mail', paintMail], brief: ['brief', paintBrief], due: ['due', paintDue], setup: ['setup', paintSetup], capture: ['capture', paintCapture], chat: ['chat', paintChat], moneyScan: ['moneyScan', paintScan], moneyStmt: ['moneyStmt', paintStmt] };
   const m = map[name]; if (!m) return; const el = $(m[0]); if (el) m[1](el);
   if (name === 'cal' || name === 'mail') paintSection('setup');
 }
@@ -787,6 +1031,9 @@ document.addEventListener('click', e => {
     if (act === 'refresh') { refreshAll(); toast('Refreshing…'); }
     if (act === 'brief') runBrief(!!S.brief.text);
     if (act === 'sort') runSort();
+    if (act === 'scanbills') scanBills();
+    if (act === 'analyze') analyzeStmt();
+    if (act === 'clearstmt') { S.stmt = { text: '', file: '', state: 'idle', out: '', err: null }; const t = $('stmtText'); if (t) t.value = ''; const f = $('stmtFile'); if (f) f.value = ''; paintSection('moneyStmt'); }
     if (act === 'clearcap') { S.capture = { ...S.capture, text: '', props: null, err: null, state: 'idle' }; const c = $('capText'); if (c) c.value = ''; paintSection('capture'); }
     if (act === 'clearchat') { if (askCtl) askCtl.abort(); S.chat = []; S.chatState = 'idle'; paintSection('chat'); paintTop(); }
     if (act === 'cleargroc') S.brain.groceries.filter(g => g.done).forEach(g => delBrain('groceries', g.id));
@@ -798,6 +1045,9 @@ document.addEventListener('click', e => {
     return;
   }
   const al = e.target.closest('[data-allow]'); if (al) { allow(al.dataset.allow); return; }
+  const sb = e.target.closest('[data-savebill]'); if (sb) { saveBill(Number(sb.dataset.savebill)); return; }
+  const cnv = e.target.closest('[data-calnav]'); if (cnv) { calNav(cnv.dataset.calnav); return; }
+  const cdy = e.target.closest('[data-calday]'); if (cdy) { calPick(cdy.dataset.calday); return; }
   const v = e.target.closest('[data-view]'); if (v) { S.mail.view = v.dataset.view; S.open = {}; document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === S.mail.view)); watchMail(); return; }
   const th = e.target.closest('[data-thread]'); if (th) { openThread(th.dataset.thread); return; }
   const sd = e.target.closest('[data-savedraft]'); if (sd) { saveDraft(sd.dataset.savedraft); return; }
@@ -811,10 +1061,12 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'msgTo') { S.msg.to = e.target.value; const o = $('msgOther'); if (o) o.hidden = S.msg.to !== '__other'; if (S.msg.text) paintSection('msg'); return; }
+  if (e.target.id === 'stmtFile') { readStmtFile(e.target.files && e.target.files[0]); return; }
   const tg = e.target.closest('[data-toggle]'); if (tg) { const [c, id] = tg.dataset.toggle.split('|'); updBrain(c, id, { done: tg.checked }); }
 });
 document.addEventListener('input', e => {
   if (e.target.id === 'capText') S.capture.text = e.target.value;
+  if (e.target.id === 'stmtText') S.stmt.text = e.target.value;
   if (e.target.id === 'qaText') S.qa.text = e.target.value;
   if (e.target.id === 'msgAsk') S.msg.ask = e.target.value;
   if (e.target.id === 'msgOther') { S.msg.other = e.target.value; const w = $('waLink'); const h = waHref(); if (w && h) w.href = h; }
@@ -834,7 +1086,7 @@ document.addEventListener('submit', async e => {
   const a = e.target.elements.a.value.trim(); const b = e.target.elements.b ? e.target.elements.b.value.trim() : ''; const c = e.target.elements.c ? e.target.elements.c.value.trim() : '';
   if (!a) return;
   if (col === 'people' && !b && !c) { toast('Add a phone number or an email.'); return; }
-  const data = col === 'tasks' ? { title: a, due: b || null, done: false } : col === 'docs' ? { name: a, expires: b || null, where: '' } : col === 'facts' ? { text: a } : col === 'people' ? { name: a, phone: b, email: c } : { item: a, done: false };
+  const data = col === 'money' ? { title: a, amount: b === '' ? null : Number(b), cur: '₪', due: c || null, done: false } : col === 'tasks' ? { title: a, due: b || null, done: false } : col === 'docs' ? { name: a, expires: b || null, where: '' } : col === 'facts' ? { text: a } : col === 'people' ? { name: a, phone: b, email: c } : { item: a, done: false };
   if (await addBrain(col, data)) e.target.reset();
 });
 
@@ -852,7 +1104,7 @@ go('today');
     dict.onPartial(({ text }) => { S.capture.partial = text; const h = $('micHint'); if (h && S.capture.listening) h.textContent = text || 'Listening… tap to stop'; });
     dict.onState(({ state, reason }) => { S.capture.listening = state !== 'idle'; if (state === 'idle') S.capture.partial = ''; if (reason === 'unavailable') S.cap.dict = null; paintSection('capture'); });
   }
-  if (mcp) { watchCal(); watchMail(); } else { S.cal.state = 'error'; S.cal.err = { code: 'not_granted' }; S.mail.state = 'error'; S.mail.err = { code: 'not_granted' }; }
+  if (mcp) { watchCal(); watchMonth(); watchMail(); } else { S.cal.state = 'error'; S.cal.err = { code: 'not_granted' }; S.month.state = 'error'; S.month.err = { code: 'not_granted' }; S.mail.state = 'error'; S.mail.err = { code: 'not_granted' }; }
   paintAll();
 })();
 </script>
